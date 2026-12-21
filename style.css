@@ -2532,7 +2532,7 @@ body.sidebar-suzен {
 .sidebar-link {
     display:flex; align-items:center; gap:15px; min-height:44px; width:100%;
     padding:0 13px; border:0; border-radius:9px; background:transparent;
-    color:#526176; font:600 13px inherit; text-align:left; cursor:pointer;
+    color:#526176; font:inherit; font-size:13px; font-weight:600; text-align:left; cursor:pointer;
     white-space:nowrap; transition:background .16s,color .16s;
 }
 .sidebar-link i { width:20px; flex:0 0 20px; text-align:center; font-size:16px; }

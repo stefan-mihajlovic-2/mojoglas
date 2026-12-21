@@ -247,6 +247,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             event.stopPropagation();
 
+            if (window.matchMedia('(max-width: 760px)').matches) {
+                document.body.classList.toggle('sidebar-mobile-open');
+            }
+
             const otvoren = meni.classList.toggle('otvoren');
 
             dugme.classList.toggle('aktivan', otvoren);

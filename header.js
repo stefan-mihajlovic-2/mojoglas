@@ -69,9 +69,9 @@
 
         overlay.addEventListener('click', () => document.body.classList.remove('sidebar-mobile-open'));
 
-        const path = location.pathname.replace(/\\/$/, '') || '/';
+        const path = location.pathname.replace(/\/$/, '') || '/';
         sidebar.querySelectorAll('.sidebar-link[href]').forEach(link => {
-            const href = new URL(link.href).pathname.replace(/\\/$/, '') || '/';
+            const href = new URL(link.href).pathname.replace(/\/$/, '') || '/';
             if (href === path || (href !== '/' && path.startsWith(href + '/'))) {
                 link.classList.add('active');
             }

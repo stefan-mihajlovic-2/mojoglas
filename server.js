@@ -14,7 +14,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3000;
 
 app.use(express.json({ limit: '25mb' }));
 app.use(express.static(__dirname));
@@ -25,6 +24,13 @@ app.all('/api/poruke', (req, res) => porukeHandler(req, res));
 app.all('/api/korisnik', (req, res) => korisnikHandler(req, res));
 app.all('/api/sacuvani-oglasi', (req, res) => sacuvaniOglasiHandler(req, res));
 
-app.listen(PORT, () => {
-    console.log(`Сајт ради на http://localhost:${PORT}`);
-});
+// Lokalno pokretanje
+if (process.env.NODE_ENV !== 'production') {
+    const PORT = process.env.PORT || 3000;
+
+    app.listen(PORT, () => {
+        console.log(`Сајт ради на http://localhost:${PORT}`);
+    });
+}
+
+export default app;

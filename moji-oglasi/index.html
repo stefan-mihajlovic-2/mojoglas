@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моји огласи - МојОглас</title>
+  <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">
+                    Мој<span class="naglasak">Оглас</span>
+                </a>
+            </div>
+
+            <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="kontejner moji-oglasi-stranica">
+
+        <div class="moji-oglasi-naslov">
+            <div>
+                <h1>Моји огласи</h1>
+                <p>Управљајте огласима које сте објавили.</p>
+            </div>
+        </div>
+
+        <section class="moji-statistika">
+            <div class="moji-stat-kartica">
+                <span>Укупно огласа</span>
+                <strong id="broj-svih">0</strong>
+            </div>
+
+            <div class="moji-stat-kartica">
+                <span>Активни огласи</span>
+                <strong id="broj-aktivnih">0</strong>
+            </div>
+
+            <div class="moji-stat-kartica">
+                <span>Паркирани огласи</span>
+                <strong id="broj-parkiranih">0</strong>
+            </div>
+        </section>
+
+        <section class="moji-oglasi-glavna">
+            <div class="moji-oglasi-filteri">
+
+                <button type="button" class="moji-filter aktivan" data-filter="svi">
+                    Сви огласи
+                </button>
+
+                <button type="button" class="moji-filter" data-filter="aktivan">
+                    Активни
+                </button>
+
+                <button type="button" class="moji-filter" data-filter="parkiran">
+                    Паркирани
+                </button>
+
+            </div>
+
+            <div id="moji-oglasi-lista" class="moji-oglasi-lista">
+                <div class="moji-oglasi-ucitavanje">
+                    Учитавање ваших огласа...
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        const sacuvano = localStorage.getItem('prijavljen_korisnik');
+
+        if (!sacuvano) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        let korisnik;
+
+        try {
+            korisnik = JSON.parse(sacuvano);
+        } catch (error) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        if (!korisnik || !korisnik.id) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        const lista = document.getElementById('moji-oglasi-lista');
+
+        let oglasi = [];
+        let trenutniFilter = 'svi';
+
+        // =====================================
+        // OBRADA SLIKE
+        // =====================================
+
+        function obradiSliku(slikaUrl) {
+
+            if (!slikaUrl) return '';
+
+            if (Array.isArray(slikaUrl)) {
+                return slikaUrl[0] || '';
+            }
+
+            if (typeof slikaUrl !== 'string') {
+                return '';
+            }
+
+            try {
+                const slike = JSON.parse(slikaUrl);
+
+                if (Array.isArray(slike)) {
+                    return slike[0] || '';
+                }
+
+                return typeof slike === 'string' ? slike : '';
+
+            } catch (error) {
+                return slikaUrl;
+            }
+        }
+
+        // =====================================
+        // UČITAVANJE OGLASA
+        // =====================================
+
+        async function ucitajOglase() {
+
+            lista.innerHTML = `
+                <div class="moji-oglasi-ucitavanje">
+                    Учитавање ваших огласа...
+                </div>
+            `;
+
+            try {
+
+                const odgovor = await fetch(
+                    `/api/oglasi?moji=1&korisnik_id=${encodeURIComponent(korisnik.id)}`
+                );
+
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    throw new Error(podaci.greska || 'Грешка при учитавању огласа.');
+                }
+
+                oglasi = podaci.oglasi || [];
+
+                const aktivni = oglasi.filter(o => o.status === 'aktivan').length;
+                const parkirani = oglasi.filter(o => o.status === 'parkiran').length;
+
+                document.getElementById('broj-svih').textContent = oglasi.length;
+                document.getElementById('broj-aktivnih').textContent = aktivni;
+                document.getElementById('broj-parkiranih').textContent = parkirani;
+
+                prikaziOglase();
+
+            } catch (error) {
+
+                lista.innerHTML = `
+                    <div class="moji-oglasi-prazno">
+                        <strong>Није могуће учитати огласе.</strong>
+                        <p>${escapeHtml(error.message)}</p>
+                        <button type="button" class="moji-pokusaj-btn" id="ponovo-ucitaj">
+                            Покушајте поново
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ponovo-ucitaj')
+                    .addEventListener('click', ucitajOglase);
+            }
+        }
+
+        // =====================================
+        // ZAŠTITA TEKSTA
+        // =====================================
+
+        function escapeHtml(vrednost) {
+            return String(vrednost ?? '').replace(/[&<>"']/g, znak => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[znak]);
+        }
+
+        // =====================================
+        // FORMATIRANJE CENE
+        // =====================================
+
+        function formatCena(cena, valuta) {
+
+            const broj = Number(cena);
+
+            if (!Number.isFinite(broj)) return 'Цена није наведена';
+
+            return broj.toLocaleString('sr-RS') + ' ' + (valuta || 'RSD');
+        }
+
+        // =====================================
+        // PRIKAZ OGLASA
+        // =====================================
+
+        function prikaziOglase() {
+
+            let filtrirani = oglasi;
+
+            if (trenutniFilter !== 'svi') {
+                filtrirani = oglasi.filter(o => o.status === trenutniFilter);
+            }
+
+            if (filtrirani.length === 0) {
+
+                lista.innerHTML = `
+                    <div class="moji-oglasi-prazno">
+                        <div class="moji-prazno-ikona">▤</div>
+                        <h3>Нема огласа</h3>
+                        <p>
+                            ${
+                                trenutniFilter === 'parkiran'
+                                ? 'Немате паркираних огласа.'
+                                : trenutniFilter === 'aktivan'
+                                ? 'Тренутно немате активних огласа.'
+                                : 'Још увек нисте објавили ниједан оглас.'
+                            }
+                        </p>
+                        <a href="/novi-oglas/" class="moji-dodaj-oglas">
+                            + Поставите оглас
+                        </a>
+                    </div>
+                `;
+
+                return;
+            }
+
+            lista.innerHTML = '';
+
+            filtrirani.forEach(oglas => {
+
+                const kartica = document.createElement('article');
+                kartica.className = 'moji-oglas-kartica';
+
+                const aktivan = oglas.status === 'aktivan';
+
+                const slikaUrl = obradiSliku(oglas.slika_url);
+
+                const slikaOkvir = document.createElement('div');
+                slikaOkvir.className = 'moji-oglas-slika-okvir';
+
+                const slika = document.createElement('img');
+                slika.className = 'moji-oglas-slika';
+                slika.alt = oglas.naslov || 'Слика огласа';
+
+                if (slikaUrl) {
+                    slika.src = slikaUrl;
+
+                    slika.onerror = () => {
+                        slika.style.display = 'none';
+                        slikaOkvir.innerHTML = '<span>Нема слике</span>';
+                    };
+                } else {
+                    slika.style.display = 'none';
+                    slikaOkvir.innerHTML = '<span>Нема слике</span>';
+                }
+
+                slikaOkvir.appendChild(slika);
+
+                const telo = document.createElement('div');
+                telo.className = 'moji-oglas-podaci';
+
+                const naslov = document.createElement('h3');
+                naslov.className = 'moji-oglas-naslov';
+                naslov.textContent = oglas.naslov || 'Оглас без наслова';
+
+                const mesto = document.createElement('p');
+                mesto.className = 'moji-oglas-mesto';
+                mesto.textContent = '📍 ' + (oglas.mesto || 'Место није наведено');
+
+                const cena = document.createElement('strong');
+                cena.className = 'moji-oglas-cena';
+                cena.textContent = formatCena(oglas.cena, oglas.valuta);
+
+                const status = document.createElement('span');
+                status.className = 'moji-oglas-status ' +
+                    (aktivan ? 'status-aktivan' : 'status-parkiran');
+
+                status.textContent = aktivan ? 'Активан' : 'Паркиран';
+
+                const detalji = document.createElement('div');
+                detalji.className = 'moji-oglas-detalji';
+
+                detalji.appendChild(mesto);
+                detalji.appendChild(cena);
+                detalji.appendChild(status);
+
+                telo.appendChild(naslov);
+                telo.appendChild(detalji);
+
+                const akcije = document.createElement('div');
+                akcije.className = 'moji-oglas-akcije';
+
+                const izmeni = document.createElement('a');
+                izmeni.className = 'moji-akcija izmeni';
+                izmeni.href = `/oglas/uredi?id=${encodeURIComponent(oglas.id)}`;
+                izmeni.textContent = 'Измени';
+
+                const parkiraj = document.createElement('button');
+                parkiraj.type = 'button';
+                parkiraj.className = 'moji-akcija parkiraj';
+                parkiraj.textContent = aktivan ? 'Паркирај' : 'Врати оглас';
+
+                parkiraj.addEventListener('click', () => {
+                    promeniStatus(oglas.id, aktivan ? 'parkiraj' : 'aktiviraj');
+                });
+
+                const obrisi = document.createElement('button');
+                obrisi.type = 'button';
+                obrisi.className = 'moji-akcija obrisi';
+                obrisi.textContent = 'Обриши';
+
+                obrisi.addEventListener('click', () => {
+                    obrisiOglas(oglas.id, oglas.naslov);
+                });
+
+                akcije.appendChild(izmeni);
+                akcije.appendChild(parkiraj);
+                akcije.appendChild(obrisi);
+
+                kartica.appendChild(slikaOkvir);
+                kartica.appendChild(telo);
+                kartica.appendChild(akcije);
+
+                lista.appendChild(kartica);
+
+            });
+        }
+
+        // =====================================
+        // PARKIRANJE / VRAĆANJE
+        // =====================================
+
+        async function promeniStatus(oglasId, akcija) {
+
+            const potvrda = akcija === 'parkiraj'
+                ? 'Да ли желите да паркирате овај оглас?'
+                : 'Да ли желите поново да активирате овај оглас?';
+
+            if (!confirm(potvrda)) return;
+
+            try {
+
+                const odgovor = await fetch('/api/oglasi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        akcija: akcija,
+                        oglas_id: oglasId,
+                        korisnik_id: korisnik.id
+                    })
+                });
+
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    throw new Error(podaci.greska || 'Операција није успела.');
+                }
+
+                await ucitajOglase();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        // =====================================
+        // BRISANJE
+        // =====================================
+
+        async function obrisiOglas(oglasId, naslovOglasa) {
+
+            const potvrda = confirm(
+                `Да ли сигурно желите да обришете оглас "${naslovOglasa}"?\n\nОва радња је трајна.`
+            );
+
+            if (!potvrda) return;
+
+            try {
+
+                const odgovor = await fetch('/api/oglasi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        akcija: 'obrisi',
+                        oglas_id: oglasId,
+                        korisnik_id: korisnik.id
+                    })
+                });
+
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    throw new Error(podaci.greska || 'Брисање није успело.');
+                }
+
+                await ucitajOglase();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        // =====================================
+        // FILTERI
+        // =====================================
+
+        document.querySelectorAll('.moji-filter').forEach(dugme => {
+
+            dugme.addEventListener('click', () => {
+
+                document.querySelectorAll('.moji-filter').forEach(d => {
+                    d.classList.remove('aktivan');
+                });
+
+                dugme.classList.add('aktivan');
+
+                trenutniFilter = dugme.dataset.filter;
+
+                prikaziOglase();
+
+            });
+
+        });
+
+        await ucitajOglase();
+
+    });
+    </script>
+
+    <script src="/app.js"></script>
+    <script src="/loading.js"></script>
+    <script src="/header.js"></script>
+
+</body>
+</html>

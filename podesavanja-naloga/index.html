@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подешавања налога - МојОглас</title>
+     <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+           <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+        </div>
+    </header>
+
+   
+    <main class="auth-kontejner siroka-forma">
+        <div class="auth-kartica" style="margin-bottom: 20px;">
+            <h1>Адреса за слање и пријем пакета</h1>
+            <p class="auth-podnaslov">Сачувајте ове податке да бисте их једним кликом послали у порукама.</p>
+
+            <div id="adresa-uspeh" class="poruka-uspeh skriveno">Адреса је успешно сачувана!</div>
+
+            <form id="settings-adresa-forma" class="auth-forma">
+                <div class="plutajuce-polje">
+                    <input type="text" id="set-adr-ime" placeholder=" " required>
+                    <label for="set-adr-ime">Име и презиме</label>
+                </div>
+
+                <div class="forma-red-dva">
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-adr-mesto" placeholder=" " required>
+                        <label for="set-adr-mesto">Место</label>
+                    </div>
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-adr-grad" placeholder=" " required>
+                        <label for="set-adr-grad">Град</label>
+                    </div>
+                </div>
+
+                <div class="forma-red-dva">
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-adr-postanski" placeholder=" " required>
+                        <label for="set-adr-postanski">Поштански број</label>
+                    </div>
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-adr-telefon" placeholder=" " required>
+                        <label for="set-adr-telefon">Број телефона</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="dugme-prijava-puno">Сачувај адресу</button>
+            </form>
+        </div>
+
+        <div class="auth-kartica">
+            <h1>Основна подешавања налога</h1>
+            <p class="auth-podnaslov">Измените податке профила или поставите нову лозинку.</p>
+
+            <div id="profil-uspeh" class="poruka-uspeh skriveno">Подаци профила су ажурирани!</div>
+
+            <form id="settings-profil-forma" class="auth-forma">
+                <div class="forma-red-dva">
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-ime" placeholder=" " required>
+                        <label for="set-ime">Име</label>
+                    </div>
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-prezime" placeholder=" " required>
+                        <label for="set-prezime">Презиме</label>
+                    </div>
+                </div>
+
+                <div class="forma-red-dva">
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-telefon" placeholder=" ">
+                        <label for="set-telefon">Контакт телефон на огласима</label>
+                    </div>
+                    <div class="plutajuce-polje">
+                        <input type="text" id="set-mesto" placeholder=" ">
+                        <label for="set-mesto">Место</label>
+                    </div>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="url" id="set-slika" placeholder=" ">
+                    <label for="set-slika">Линк до профилне слике</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="password" id="set-lozinka" placeholder=" " autocomplete="new-password">
+                    <label for="set-lozinka">Нова лозинка (оставите празно ако не мењате)</label>
+                </div>
+
+                <button type="submit" class="dugme-prijava-puno">Сачувај измене профила</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const sacuvano = localStorage.getItem('prijavljen_korisnik');
+        if (!sacuvano) {
+            window.location.href = '/login/';
+        }
+        const korisnik = JSON.parse(sacuvano);
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const res = await fetch(`/api/korisnik?id=${korisnik.id}`);
+            const data = await res.json();
+            if (data.korisnik) {
+                const k = data.korisnik;
+                document.getElementById('set-adr-ime').value = k.adresa_ime || `${k.ime} ${k.prezime}`;
+                document.getElementById('set-adr-mesto').value = k.adresa_mesto || k.mesto || '';
+                document.getElementById('set-adr-grad').value = k.adresa_grad || '';
+                document.getElementById('set-adr-postanski').value = k.adresa_postanski || '';
+                document.getElementById('set-adr-telefon').value = k.adresa_telefon || k.telefon || '';
+
+                document.getElementById('set-ime').value = k.ime || '';
+                document.getElementById('set-prezime').value = k.prezime || '';
+                document.getElementById('set-telefon').value = k.telefon || '';
+                document.getElementById('set-mesto').value = k.mesto || '';
+                document.getElementById('set-slika').value = k.slika_url || '';
+            }
+
+            document.getElementById('settings-adresa-forma').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const resAdr = await fetch('/api/korisnik', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        akcija: 'sacuvaj_adresu',
+                        id: korisnik.id,
+                        adresa_ime: document.getElementById('set-adr-ime').value,
+                        adresa_mesto: document.getElementById('set-adr-mesto').value,
+                        adresa_grad: document.getElementById('set-adr-grad').value,
+                        adresa_postanski: document.getElementById('set-adr-postanski').value,
+                        adresa_telefon: document.getElementById('set-adr-telefon').value
+                    })
+                });
+                if (resAdr.ok) {
+                    document.getElementById('adresa-uspeh').classList.remove('skriveno');
+                }
+            });
+
+            document.getElementById('settings-profil-forma').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const novoIme = document.getElementById('set-ime').value;
+                const novoPrezime = document.getElementById('set-prezime').value;
+                const novaSlika = document.getElementById('set-slika').value;
+
+                const resProf = await fetch('/api/korisnik', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        akcija: 'azuriraj_profil',
+                        id: korisnik.id,
+                        ime: novoIme,
+                        prezime: novoPrezime,
+                        telefon: document.getElementById('set-telefon').value,
+                        mesto: document.getElementById('set-mesto').value,
+                        slika_url: novaSlika,
+                        nova_lozinka: document.getElementById('set-lozinka').value
+                    })
+                });
+                if (resProf.ok) {
+                    korisnik.ime = novoIme;
+                    korisnik.prezime = novoPrezime;
+                    if (novaSlika) korisnik.slika_url = novaSlika;
+                    localStorage.setItem('prijavljen_korisnik', JSON.stringify(korisnik));
+                    document.getElementById('profil-uspeh').classList.remove('skriveno');
+                }
+            });
+        });
+    </script>
+
+<script src="/app.js"></script>
+<script src="/loading.js"></script>
+<script src="/header.js"></script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поставите оглас - МојОглас</title>
+  <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+    <style>
+        .plutajuce-polje {
+            position: relative;
+        }
+
+        .lista-predloga {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: 200px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .lista-predloga.aktivna {
+            display: block;
+        }
+
+        .lista-predloga li {
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .lista-predloga li:hover {
+            background-color: #f4f6f9;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+             <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+           
+    </header>
+
+     
+
+    <main class="auth-kontejner siroka-forma">
+        <div class="auth-kartica">
+            <h1>Поставите бесплатан оглас</h1>
+            <p class="auth-podnaslov">Ваш оглас остаје активан заувек док га не паркирате или обришете.</p>
+
+            <div id="oglas-greska" class="poruka-greska skriveno"></div>
+
+            <form id="postavi-oglas-forma" class="auth-forma">
+                <div class="plutajuce-polje">
+                    <input type="text" id="oglas-naslov" placeholder=" " required maxlength="80">
+                    <label for="oglas-naslov">Наслов огласа</label>
+                </div>
+
+                <div class="forma-red-dva">
+                    <div class="plutajuce-polje">
+                        <select id="oglas-kategorija" required>
+                            <option value="" disabled selected hidden></option>
+                            <option value="racunari">Рачунари</option>
+                            <option value="telefoni">Телефони</option>
+                            <option value="kuca">Кућа и двориште</option>
+                            <option value="odeca">Одећа и обућа</option>
+                            <option value="sport">Спорт и бицикли</option>
+                            <option value="vozila">Возила и делови</option>
+                            <option value="ostalo">Остало</option>
+                        </select>
+                        <label for="oglas-kategorija">Категорија</label>
+                    </div>
+
+                    <div class="plutajuce-polje">
+                        <input type="text" id="oglas-mesto" placeholder=" " autocomplete="off" required>
+                        <label for="oglas-mesto">Место / Град</label>
+                        <ul id="lista-mesta" class="lista-predloga"></ul>
+                    </div>
+                </div>
+
+                <div class="forma-red-cena">
+                    <div class="plutajuce-polje">
+                        <input type="number" id="oglas-cena" placeholder=" " required min="0" step="any">
+                        <label for="oglas-cena">Цена</label>
+                    </div>
+                    <div class="plutajuce-polje">
+                        <select id="oglas-valuta" required>
+                            <option value="RSD" selected>RSD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                        <label for="oglas-valuta">Валута</label>
+                    </div>
+                </div>
+
+                <div class="upload-sekcija">
+                    <label for="oglas-slike-input" class="upload-zona">
+                        <span class="upload-naslov">Додајте фотографије (опционо)</span>
+                        <span class="upload-opis">Кликните овде да изаберете једну или више слика са уређаја (макс. 10)</span>
+                    </label>
+                    <input type="file" id="oglas-slike-input" accept="image/*" multiple class="skriveno">
+                    <div id="pregled-slika" class="pregled-slika-mreza"></div>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <textarea id="oglas-opis" rows="6" placeholder=" " required></textarea>
+                    <label for="oglas-opis">Детаљан опис предмета</label>
+                </div>
+
+                <button type="submit" class="dugme-postavi dugme-objavi-veliko" id="objavi-dugme">Објави оглас</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const MAX_SLIKA = 10;
+
+        const mesta = [
+            "Ада", "Александровац", "Алексинац", "Алибунар", "Апатин", "Аранђеловац", "Ариље",
+            "Бабушница", "Бајина Башта", "Барајево", "Баточина", "Бач", "Бачка Паланка", "Бачка Топола", "Бачки Петровац",
+            "Бела Паланка", "Бела Црква", "Београд", "Беочин", "Бечеј", "Блаце", "Богатић", "Бојник", "Бољевац", "Бор", "Босилеград", "Брус", "Бујановац",
+            "Ваљево", "Варварин", "Велика Плана", "Велико Градиште", "Владимирци", "Владичин Хан", "Власотинце", "Врање", "Врбас", "Врњачка Бања", "Вршац", "Вучитрн",
+            "Гаџин Хан", "Гњилане", "Голубац", "Горњи Милановац", "Гроцка",
+            "Деспотовац", "Дечани", "Димитровград", "Дољевац",
+            "Ђаковица",
+            "Жабаљ", "Жабари", "Жагубица", "Житиште", "Житорађа",
+            "Зајечар", "Земун", "Зрењанин", "Зубин Поток", "Звечан",
+            "Ивањица", "Инђија", "Ириг",
+            "Јагодина",
+            "Кањижа", "Кикинда", "Кладово", "Клина", "Кнић", "Књажевац", "Ковачица", "Ковин", "Косјерић", "Косово Поље", "Косовска Каменица", "Косовска Митровица", "Коцељева", "Крагујевац", "Краљево", "Крупањ", "Крушевац", "Кула", "Куршумлија", "Кучево",
+            "Лазаревац", "Лајковац", "Лапово", "Лебане", "Лепосавић", "Лесковац", "Лозница", "Лучани",
+            "Љиг", "Љубовија",
+            "Мајданпек", "Мали Зворник", "Мали Иђош", "Мало Црниће", "Медвеђа", "Мерошина", "Мионица", "Младеновац",
+            "Неготин", "Ниш", "Нова Варош", "Нова Црња", "Нови Београд", "Нови Бечеј", "Нови Кнежевац", "Нови Пазар", "Нови Сад",
+            "Обреновац", "Опово", "Ораховац", "Осечина", "Оџаци",
+            "Палилула", "Панчево", "Параћин", "Пећ", "Пећинци", "Петровац на Млави", "Пирот", "Пландиште", "Подујево", "Пожаревац", "Пожега", "Прешево", "Прибој", "Призрен", "Пријепоље", "Приштина", "Прокупље",
+            "Ражањ", "Раковица", "Рача", "Рашка", "Рековац", "Рума",
+            "Савски Венац", "Свилајнац", "Сврљиг", "Сента", "Сечањ", "Сјеница", "Смедерево", "Смедеревска Паланка", "Сокобања", "Сомбор", "Сопот", "Србобран", "Сремска Митровица", "Сремски Карловци", "Стара Пазова", "Стари Град", "Стублине", "Суботица", "Сурдулица", "Сурчин",
+            "Темерин", "Тител", "Топола", "Трговиште", "Трстеник", "Тутин",
+            "Ћићевац", "Ћуприја",
+            "Уб", "Ужице", "Урошевац",
+            "Црна Трава",
+            "Чајетина", "Чачак", "Чока", "Чукарица",
+            "Шабац", "Шид"
+        ];
+
+        const cirilicaULatinicuMapa = {
+            'Љ': 'Lj', 'Њ': 'Nj', 'Џ': 'Dž',
+            'љ': 'lj', 'њ': 'nj', 'џ': 'dž',
+            'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Ђ': 'Đ', 'Е': 'E', 'Ж': 'Ž',
+            'З': 'Z', 'И': 'I', 'Ј': 'J', 'К': 'K', 'Л': 'L', 'М': 'M', 'Н': 'N', 'О': 'O',
+            'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'Ћ': 'Ć', 'У': 'U', 'Ф': 'F', 'Х': 'H',
+            'Ц': 'C', 'Ч': 'Č', 'Ш': 'Š',
+            'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'ђ': 'đ', 'е': 'e', 'ж': 'ž',
+            'з': 'z', 'и': 'i', 'ј': 'j', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+            'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'ћ': 'ć', 'у': 'u', 'ф': 'f', 'х': 'h',
+            'ц': 'c', 'ч': 'č', 'ш': 'š'
+        };
+
+        function uLatinicu(tekst) {
+            return String(tekst || '')
+                .replace(/Љ|Њ|Џ|љ|њ|џ/g, (slovo) => cirilicaULatinicuMapa[slovo] || slovo)
+                .replace(/[А-Ша-ш]/g, (slovo) => cirilicaULatinicuMapa[slovo] || slovo);
+        }
+
+        function normalizujZaPretragu(tekst) {
+            return uLatinicu(tekst)
+                .toLowerCase()
+                .replace(/đ/g, 'dj')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        const mestoInput = document.getElementById('oglas-mesto');
+        const listaMesta = document.getElementById('lista-mesta');
+        const greskaEl = document.getElementById('oglas-greska');
+
+        function prikaziGresku(poruka) {
+            greskaEl.textContent = poruka;
+            greskaEl.classList.remove('skriveno');
+        }
+
+        function sakrijGresku() {
+            greskaEl.textContent = '';
+            greskaEl.classList.add('skriveno');
+        }
+
+        function filtrirajMesta(upit) {
+            const normUpit = normalizujZaPretragu(upit);
+            if (!normUpit) return mesta;
+            return mesta.filter((mesto) => {
+                const normMesto = normalizujZaPretragu(mesto);
+                const latMesto = uLatinicu(mesto).toLowerCase();
+                return (
+                    mesto.toLowerCase().includes(upit.toLowerCase().trim()) ||
+                    latMesto.includes(upit.toLowerCase().trim()) ||
+                    normMesto.includes(normUpit)
+                );
+            });
+        }
+
+        function prikaziMesta(filtrirana, upit = '') {
+            listaMesta.innerHTML = '';
+            if (filtrirana.length === 0) {
+                listaMesta.classList.remove('aktivna');
+                return;
+            }
+            const korisnikKucaLatinicu = /[a-zA-ZčćžšđČĆŽŠĐ]/.test(upit);
+            filtrirana.forEach((mesto) => {
+                const li = document.createElement('li');
+                const latNaziv = uLatinicu(mesto);
+                li.textContent = korisnikKucaLatinicu && latNaziv !== mesto
+                    ? `${latNaziv} (${mesto})`
+                    : mesto;
+                li.addEventListener('click', () => {
+                    mestoInput.value = korisnikKucaLatinicu ? latNaziv : mesto;
+                    listaMesta.classList.remove('aktivna');
+                });
+                listaMesta.appendChild(li);
+            });
+            listaMesta.classList.add('aktivna');
+        }
+
+        mestoInput.addEventListener('input', () => {
+            const upit = mestoInput.value;
+            prikaziMesta(filtrirajMesta(upit), upit);
+        });
+
+        mestoInput.addEventListener('focus', () => {
+            const upit = mestoInput.value;
+            prikaziMesta(filtrirajMesta(upit), upit);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.plutajuce-polje')) {
+                listaMesta.classList.remove('aktivna');
+            }
+        });
+
+        let korisnik = null;
+        try {
+            const sacuvano = localStorage.getItem('prijavljen_korisnik');
+            korisnik = sacuvano ? JSON.parse(sacuvano) : null;
+        } catch {
+            korisnik = null;
+        }
+
+        if (!korisnik || !korisnik.id) {
+            window.location.href = '/login/';
+        }
+
+        let izabraneSlike = [];
+
+        const slikeInput = document.getElementById('oglas-slike-input');
+        const pregledEl = document.getElementById('pregled-slika');
+
+        slikeInput.addEventListener('change', async (e) => {
+            sakrijGresku();
+            const fajlovi = Array.from(e.target.files || []);
+            const preostaloMesta = MAX_SLIKA - izabraneSlike.length;
+
+            if (preostaloMesta <= 0) {
+                prikaziGresku(`Можете додати највише ${MAX_SLIKA} фотографија.`);
+                slikeInput.value = '';
+                return;
+            }
+
+            const fajloviZaObradu = fajlovi.slice(0, preostaloMesta);
+            if (fajlovi.length > preostaloMesta) {
+                prikaziGresku(`Додато је првих ${preostaloMesta} слика (лимит је ${MAX_SLIKA}).`);
+            }
+
+            for (const fajl of fajloviZaObradu) {
+                if (!fajl.type.startsWith('image/')) continue;
+                try {
+                    const smanjena = await smanjiSliku(fajl);
+                    izabraneSlike.push(smanjena);
+                } catch (err) {
+                    console.error('Грешка при обради слике:', err);
+                }
+            }
+
+            slikeInput.value = '';
+            prikaziPregledSlika();
+        });
+
+        function smanjiSliku(fajl) {
+            return new Promise((resolve, reject) => {
+                const citac = new FileReader();
+                citac.onerror = () => reject(new Error('Неуспешно читање фајла'));
+                citac.onload = (event) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Неуспешно учитавање слике'));
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxSirina = 900;
+                        let sirina = img.width;
+                        let visina = img.height;
+
+                        if (sirina > maxSirina) {
+                            visina = Math.round((visina * maxSirina) / sirina);
+                            sirina = maxSirina;
+                        }
+
+                        canvas.width = sirina;
+                        canvas.height = visina;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, sirina, visina);
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    };
+                    img.src = event.target.result;
+                };
+                citac.readAsDataURL(fajl);
+            });
+        }
+
+        function prikaziPregledSlika() {
+            pregledEl.innerHTML = '';
+            izabraneSlike.forEach((src, indeks) => {
+                const okvir = document.createElement('div');
+                okvir.className = 'pregled-stavka';
+
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = `Слика ${indeks + 1}`;
+
+                const dugme = document.createElement('button');
+                dugme.type = 'button';
+                dugme.className = 'ukloni-sliku-btn';
+                dugme.textContent = 'X';
+                dugme.addEventListener('click', () => {
+                    izabraneSlike.splice(indeks, 1);
+                    prikaziPregledSlika();
+                });
+
+                okvir.appendChild(img);
+                okvir.appendChild(dugme);
+                pregledEl.appendChild(okvir);
+            });
+        }
+
+        document.getElementById('postavi-oglas-forma').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!korisnik || !korisnik.id) {
+                window.location.href = '/login/';
+                return;
+            }
+
+            const dugme = document.getElementById('objavi-dugme');
+            sakrijGresku();
+            dugme.disabled = true;
+            dugme.textContent = 'Објављивање...';
+
+            const podaciZaSlanje = {
+                korisnik_id: korisnik.id,
+                naslov: document.getElementById('oglas-naslov').value.trim(),
+                kategorija: document.getElementById('oglas-kategorija').value,
+                cena: document.getElementById('oglas-cena').value,
+                valuta: document.getElementById('oglas-valuta').value,
+                mesto: document.getElementById('oglas-mesto').value.trim(),
+                slika_url: izabraneSlike.length > 0 ? JSON.stringify(izabraneSlike) : '',
+                opis: document.getElementById('oglas-opis').value.trim()
+            };
+
+            try {
+                const odgovor = await fetch('/api/oglasi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(podaciZaSlanje)
+                });
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    prikaziGresku(podaci.greska || 'Грешка при објављивању огласа.');
+                    dugme.disabled = false;
+                    dugme.textContent = 'Објави оглас';
+                    return;
+                }
+
+                window.location.href = '/';
+            } catch (err) {
+                console.error('Грешка при слању огласа:', err);
+                prikaziGresku('Грешка при повезивању са сервером.');
+                dugme.disabled = false;
+                dugme.textContent = 'Објави оглас';
+            }
+        });
+    </script>
+    <script src="../loading.js"></script>
+    <script src="../header.js"></script>
+</body>
+</html>

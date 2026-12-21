@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Измени оглас - МојОглас</title>
+    <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">
+                    Мој<span class="naglasak">Оглас</span>
+                </a>
+            </div>
+
+            <div class="back-to-home">
+                <a href="/moji-oglasi/" class="dugme-nazad">Назад на моје огласе</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-kontejner siroka-forma">
+        <div class="auth-kartica">
+
+            <h1>Измените оглас</h1>
+            <p class="auth-podnaslov">
+                Промените податке свог огласа и сачувајте измене.
+            </p>
+
+            <div id="oglas-greska" class="poruka-greska skriveno"></div>
+
+            <div id="ucitavanje" style="text-align:center;padding:25px;">
+                Учитавање огласа...
+            </div>
+
+            <form id="izmeni-oglas-forma" class="auth-forma" style="display:none;">
+
+                <div class="plutajuce-polje">
+                    <input type="text" id="oglas-naslov"
+                        placeholder=" " required maxlength="80">
+                    <label for="oglas-naslov">Наслов огласа</label>
+                </div>
+
+                <div class="forma-red-dva">
+
+                    <div class="plutajuce-polje">
+                        <select id="oglas-kategorija" required>
+                            <option value="" disabled hidden>Изаберите категорију</option>
+                            <option value="racunari">Рачунари</option>
+                            <option value="telefoni">Телефони</option>
+                            <option value="kuca">Кућа и двориште</option>
+                            <option value="odeca">Одећа и обућа</option>
+                            <option value="sport">Спорт и бицикли</option>
+                            <option value="vozila">Возила и делови</option>
+                            <option value="ostalo">Остало</option>
+                        </select>
+                        <label for="oglas-kategorija">Категорија</label>
+                    </div>
+
+                    <div class="plutajuce-polje">
+                        <input type="text" id="oglas-mesto"
+                            placeholder=" " required>
+                        <label for="oglas-mesto">Место / Град</label>
+                    </div>
+
+                </div>
+
+                <div class="forma-red-cena">
+
+                    <div class="plutajuce-polje">
+                        <input type="number" id="oglas-cena"
+                            placeholder=" " required min="0" step="any">
+                        <label for="oglas-cena">Цена</label>
+                    </div>
+
+                    <div class="plutajuce-polje">
+                        <select id="oglas-valuta" required>
+                            <option value="RSD">RSD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                        <label for="oglas-valuta">Валута</label>
+                    </div>
+
+                </div>
+
+                <div class="upload-sekcija">
+
+                    <label for="oglas-slike-input" class="upload-zona">
+                        <span class="upload-naslov">Фотографије огласа</span>
+                        <span class="upload-opis">
+                            Додајте или уклоните фотографије (макс. 10)
+                        </span>
+                    </label>
+
+                    <input type="file" id="oglas-slike-input"
+                        accept="image/*" multiple class="skriveno">
+
+                    <div id="pregled-slika" class="pregled-slika-mreza"></div>
+
+                </div>
+
+                <div class="plutajuce-polje">
+                    <textarea id="oglas-opis" rows="6"
+                        placeholder=" " required></textarea>
+                    <label for="oglas-opis">Детаљан опис предмета</label>
+                </div>
+
+                <button type="submit"
+                    class="dugme-postavi dugme-objavi-veliko"
+                    id="sacuvaj-dugme">
+                    Сачувај измене
+                </button>
+
+            </form>
+
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        const forma = document.getElementById('izmeni-oglas-forma');
+        const greskaEl = document.getElementById('oglas-greska');
+        const ucitavanje = document.getElementById('ucitavanje');
+        const pregledEl = document.getElementById('pregled-slika');
+        const slikeInput = document.getElementById('oglas-slike-input');
+        const MAX_SLIKA = 10;
+
+        const params = new URLSearchParams(window.location.search);
+        const oglasId = params.get('id');
+
+        let korisnik = null;
+        let izabraneSlike = [];
+
+        try {
+            const sacuvano = localStorage.getItem('prijavljen_korisnik');
+            korisnik = sacuvano ? JSON.parse(sacuvano) : null;
+        } catch {
+            korisnik = null;
+        }
+
+        if (!korisnik || !korisnik.id) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        if (!oglasId || !/^\d+$/.test(oglasId)) {
+            ucitavanje.textContent = 'Оглас није пронађен.';
+            return;
+        }
+
+        function prikaziGresku(poruka) {
+            greskaEl.textContent = poruka;
+            greskaEl.classList.remove('skrivenо');
+            greskaEl.classList.remove('skriveno');
+        }
+
+        function sakrijGresku() {
+            greskaEl.textContent = '';
+            greskaEl.classList.add('skriveno');
+        }
+
+        function ucitajPostojeceSlike(vrednost) {
+            if (!vrednost) return [];
+
+            try {
+                const slike = JSON.parse(vrednost);
+
+                if (Array.isArray(slike)) {
+                    return slike.filter(s => typeof s === 'string');
+                }
+            } catch {
+                // Stari format: jedna direktna URL adresa
+            }
+
+            return [vrednost];
+        }
+
+        function prikaziPregledSlika() {
+            pregledEl.innerHTML = '';
+
+            izabraneSlike.forEach((src, indeks) => {
+
+                const okvir = document.createElement('div');
+                okvir.className = 'pregled-stavka';
+
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = `Слика ${indeks + 1}`;
+
+                const dugme = document.createElement('button');
+                dugme.type = 'button';
+                dugme.className = 'ukloni-sliku-btn';
+                dugme.textContent = 'X';
+
+                dugme.addEventListener('click', () => {
+                    izabraneSlike.splice(indeks, 1);
+                    prikaziPregledSlika();
+                });
+
+                okvir.appendChild(img);
+                okvir.appendChild(dugme);
+                pregledEl.appendChild(okvir);
+            });
+        }
+
+        function smanjiSliku(fajl) {
+            return new Promise((resolve, reject) => {
+
+                const citac = new FileReader();
+
+                citac.onerror = () => reject(
+                    new Error('Неуспешно читање слике.')
+                );
+
+                citac.onload = event => {
+
+                    const img = new Image();
+
+                    img.onerror = () => reject(
+                        new Error('Неуспешно учитавање слике.')
+                    );
+
+                    img.onload = () => {
+
+                        const canvas = document.createElement('canvas');
+
+                        let sirina = img.width;
+                        let visina = img.height;
+
+                        if (sirina > 900) {
+                            visina = Math.round(visina * 900 / sirina);
+                            sirina = 900;
+                        }
+
+                        canvas.width = sirina;
+                        canvas.height = visina;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, sirina, visina);
+
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    };
+
+                    img.src = event.target.result;
+                };
+
+                citac.readAsDataURL(fajl);
+            });
+        }
+
+        // ==================================
+        // UČITAVANJE POSTOJEĆEG OGLASA
+        // ==================================
+
+        try {
+
+            const odgovor = await fetch(
+                `/api/oglasi?id=${encodeURIComponent(oglasId)}`
+            );
+
+            const podaci = await odgovor.json();
+
+            if (!odgovor.ok || !podaci.oglas) {
+                throw new Error(
+                    podaci.greska || 'Оглас није пронађен.'
+                );
+            }
+
+            const oglas = podaci.oglas;
+
+            if (String(oglas.korisnik_id) !== String(korisnik.id)) {
+                throw new Error('Овај оглас не припада вашем налогу.');
+            }
+
+            document.getElementById('oglas-naslov').value =
+                oglas.naslov || '';
+
+            document.getElementById('oglas-kategorija').value =
+                oglas.kategorija || '';
+
+            document.getElementById('oglas-mesto').value =
+                oglas.mesto || '';
+
+            document.getElementById('oglas-cena').value =
+                oglas.cena ?? '';
+
+            document.getElementById('oglas-valuta').value =
+                oglas.valuta || 'RSD';
+
+            document.getElementById('oglas-opis').value =
+                oglas.opis || '';
+
+            izabraneSlike = ucitajPostojeceSlike(oglas.slika_url);
+
+            prikaziPregledSlika();
+
+            ucitavanje.style.display = 'none';
+            forma.style.display = 'flex';
+
+        } catch (error) {
+
+            ucitavanje.textContent = error.message;
+            return;
+        }
+
+        // ==================================
+        // DODAVANJE NOVIH FOTOGRAFIJA
+        // ==================================
+
+        slikeInput.addEventListener('change', async event => {
+
+            sakrijGresku();
+
+            const fajlovi = Array.from(event.target.files || []);
+            const preostalo = MAX_SLIKA - izabraneSlike.length;
+
+            if (preostalo <= 0) {
+                prikaziGresku('Дозвољено је највише 10 фотографија.');
+                slikeInput.value = '';
+                return;
+            }
+
+            if (fajlovi.length > preostalo) {
+                prikaziGresku(
+                    `Можете додати још ${preostalo} фотографија.`
+                );
+            }
+
+            for (const fajl of fajlovi.slice(0, preostalo)) {
+
+                if (!fajl.type.startsWith('image/')) continue;
+
+                try {
+                    const smanjena = await smanjiSliku(fajl);
+                    izabraneSlike.push(smanjena);
+                } catch (error) {
+                    console.error(error);
+                    prikaziGresku('Једна фотографија није могла да се обради.');
+                }
+            }
+
+            slikeInput.value = '';
+            prikaziPregledSlika();
+        });
+
+        // ==================================
+        // ČUVANJE IZMENA
+        // ==================================
+
+        forma.addEventListener('submit', async event => {
+
+            event.preventDefault();
+
+            sakrijGresku();
+
+            const dugme = document.getElementById('sacuvaj-dugme');
+
+            dugme.disabled = true;
+            dugme.textContent = 'Чување измена...';
+
+            const podaciZaSlanje = {
+
+                akcija: 'izmeni',
+
+                oglas_id: Number(oglasId),
+                korisnik_id: korisnik.id,
+
+                naslov: document.getElementById('oglas-naslov').value.trim(),
+
+                opis: document.getElementById('oglas-opis').value.trim(),
+
+                cena: document.getElementById('oglas-cena').value,
+
+                valuta: document.getElementById('oglas-valuta').value,
+
+                kategorija: document.getElementById('oglas-kategorija').value,
+
+                mesto: document.getElementById('oglas-mesto').value.trim(),
+
+                slika_url: JSON.stringify(izabraneSlike)
+            };
+
+            try {
+
+                const odgovor = await fetch('/api/oglasi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(podaciZaSlanje)
+                });
+
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    throw new Error(
+                        podaci.greska || 'Измена огласа није успела.'
+                    );
+                }
+
+                window.location.href = '/moji-oglasi/';
+
+            } catch (error) {
+
+                prikaziGresku(error.message);
+
+                dugme.disabled = false;
+                dugme.textContent = 'Сачувај измене';
+            }
+        });
+
+    });
+    </script>
+
+    <script src="/loading.js"></script>
+    <script src="/header.js"></script>
+
+</body>
+</html>

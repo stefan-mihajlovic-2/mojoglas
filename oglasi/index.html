@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Претрага и категорије - МојОглас</title>
+  <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+
+              <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+
+            <div class="pretraga-grupa">
+                <a href="/oglasi/?kategorija=sve" class="dugme-kategorije">Све категорије</a>
+                <form id="forma-pretraga" class="pretraga-forma">
+                    <input type="text" id="polje-pretraga" placeholder="Претражите огласе...">
+                    <button type="submit" class="dugme-lupa" aria-label="Претражи">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="akcija-grupa">
+                <div id="header-gost-akcije" class="header-gost">
+                    <a href="/login/" class="header-link-prijava">Пријава</a>
+                    <a href="/registracija/" class="header-dugme-registracija">Регистрација</a>
+                </div>
+                <a href="/novi-oglas/" id="dugme-postavi-oglas" class="dugme-postavi skriveno">+ Поставите оглас</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="kontejner glavni-raspored">
+        <aside class="leva-traka">
+            <div class="korisnik-kartica">
+                <strong style="display:block; margin-bottom:10px; font-size:15px;">Категорије</strong>
+                <nav class="bocni-meni">
+                    <a href="/oglasi/?kategorija=sve" class="bocni-link">Сви огласи</a>
+                    <a href="/oglasi/?kategorija=racunari" class="bocni-link">Рачунари</a>
+                    <a href="/oglasi/?kategorija=telefoni" class="bocni-link">Телефони</a>
+                    <a href="/oglasi/?kategorija=kuca" class="bocni-link">Кућа и двориште</a>
+                    <a href="/oglasi/?kategorija=odeca" class="bocni-link">Одећа и обућа</a>
+                    <a href="/oglasi/?kategorija=sport" class="bocni-link">Спорт и бицикли</a>
+                    <a href="/oglasi/?kategorija=vozila" class="bocni-link">Возила и делови</a>
+                    <a href="/oglasi/?kategorija=ostalo" class="bocni-link">Остало</a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="desni-sadrzaj">
+            <section class="oglasi-sekcija">
+                <div class="sekcija-zaglavlje">
+                    <h2 id="naslov-rezultata">Сви огласи</h2>
+                    <select id="sortiranje">
+                        <option value="najnoviji">Најновији прво</option>
+                        <option value="jeftiniji">Цена: нижа ка вишој</option>
+                        <option value="skuplji">Цена: виша ка нижој</option>
+                    </select>
+                </div>
+
+                <div id="lista-oglasa" class="mreza-oglasa">
+                    <p id="status-poruka">Учитавање огласа...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../app.js"></script>
+    <script src="../loading.js"></script>
+    <script src="../header.js"></script>
+</body>
+</html>

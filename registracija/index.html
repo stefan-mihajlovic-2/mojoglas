@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрација - МојОглас</title>
+    <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+            <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+        </div>
+      
+    </header>
+
+  
+
+    <main class="auth-kontejner">
+        <div class="auth-kartica">
+            <h1>Направите налог</h1>
+            <p class="auth-podnaslov">Бесплатно постављајте огласе који трају заувек.</p>
+
+            <div id="auth-greska" class="poruka-greska skriveno"></div>
+
+            <form id="register-forma" class="auth-forma">
+                <div class="plutajuce-polje">
+                    <input type="text" id="reg-ime" placeholder=" " required>
+                    <label for="reg-ime">Име</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="text" id="reg-prezime" placeholder=" " required>
+                    <label for="reg-prezime">Презиме</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="text" id="reg-username" placeholder=" " required autocomplete="username">
+                    <label for="reg-username">Корисничко име</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="text" id="reg-telefon" placeholder=" ">
+                    <label for="reg-telefon">Број телефона (опционо)</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="text" id="reg-mesto" placeholder=" ">
+                    <label for="reg-mesto">Место / Град (опционо)</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="password" id="reg-lozinka" placeholder=" " required autocomplete="new-password">
+                    <label for="reg-lozinka">Лозинка</label>
+                </div>
+
+                <button type="submit" class="dugme-prijava-puno" id="reg-dugme">Региструј се</button>
+            </form>
+
+            <div class="auth-dno">
+                <span>Већ имате налог?</span>
+                <a href="/login/">Пријавите се</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('register-forma').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const greskaEl = document.getElementById('auth-greska');
+            const dugme = document.getElementById('reg-dugme');
+            greskaEl.classList.add('skriveno');
+            dugme.disabled = true;
+            dugme.textContent = 'Креирање налога...';
+
+            const podaciZaSlanje = {
+                akcija: 'register',
+                ime: document.getElementById('reg-ime').value,
+                prezime: document.getElementById('reg-prezime').value,
+                username: document.getElementById('reg-username').value,
+                telefon: document.getElementById('reg-telefon').value,
+                mesto: document.getElementById('reg-mesto').value,
+                lozinka: document.getElementById('reg-lozinka').value
+            };
+
+            try {
+                const odgovor = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(podaciZaSlanje)
+                });
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    greskaEl.textContent = podaci.greska || 'Грешка при регистрацији.';
+                    greskaEl.classList.remove('skriveno');
+                    dugme.disabled = false;
+                    dugme.textContent = 'Региструј се';
+                    return;
+                }
+
+                localStorage.setItem('prijavljen_korisnik', JSON.stringify(podaci.korisnik));
+                window.location.href = '/';
+            } catch (err) {
+                greskaEl.textContent = 'Грешка при повезивању са сервером.';
+                greskaEl.classList.remove('skriveno');
+                dugme.disabled = false;
+                dugme.textContent = 'Региструј се';
+            }
+        });
+    </script>
+
+<script src="../app.js"></script>
+<script src="../loading.js"></script>
+<script src="../header.js"></script>
+</body>
+</html>

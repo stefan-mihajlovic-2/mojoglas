@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сачувани огласи - МојОглас</title>
+    <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">
+                    Мој<span class="naglasak">Оглас</span>
+                </a>
+            </div>
+
+            <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="kontejner moji-oglasi-stranica">
+
+        <div class="moji-oglasi-naslov">
+            <div>
+                <h1>Сачувани огласи</h1>
+                <p>Овде можете пронаћи све огласе које сте сачували.</p>
+            </div>
+        </div>
+
+        <section class="moji-oglasi-glavna">
+
+            <div id="sacuvani-oglasi-lista" class="moji-oglasi-lista">
+                <div class="moji-oglasi-ucitavanje">
+                    Учитавање сачуваних огласа...
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        const sacuvano = localStorage.getItem('prijavljen_korisnik');
+
+        if (!sacuvano) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        let korisnik;
+
+        try {
+            korisnik = JSON.parse(sacuvano);
+        } catch (error) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        if (!korisnik || !korisnik.id) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        const lista = document.getElementById('sacuvani-oglasi-lista');
+
+        let oglasi = [];
+
+        // =====================================
+        // OBRADA SLIKE
+        // =====================================
+
+        function obradiSliku(slikaUrl) {
+
+            if (!slikaUrl) return '';
+
+            if (Array.isArray(slikaUrl)) {
+                return slikaUrl[0] || '';
+            }
+
+            if (typeof slikaUrl !== 'string') {
+                return '';
+            }
+
+            try {
+                const slike = JSON.parse(slikaUrl);
+
+                if (Array.isArray(slike)) {
+                    return slike[0] || '';
+                }
+
+                return typeof slike === 'string' ? slike : '';
+
+            } catch (error) {
+                return slikaUrl;
+            }
+        }
+
+        // =====================================
+        // ZAŠTITA TEKSTA
+        // =====================================
+
+        function escapeHtml(vrednost) {
+            return String(vrednost ?? '').replace(/[&<>"']/g, znak => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[znak]);
+        }
+
+        // =====================================
+        // FORMATIRANJE CENE
+        // =====================================
+
+        function formatCena(cena, valuta) {
+
+            const broj = Number(cena);
+
+            if (!Number.isFinite(broj)) {
+                return 'Цена није наведена';
+            }
+
+            return broj.toLocaleString('sr-RS') + ' ' + (valuta || 'RSD');
+        }
+
+        // =====================================
+        // UČITAVANJE SAČUVANIH OGLASA
+        // =====================================
+
+        async function ucitajSacuvaneOglase() {
+
+            lista.innerHTML = `
+                <div class="moji-oglasi-ucitavanje">
+                    Учитавање сачуваних огласа...
+                </div>
+            `;
+
+            try {
+
+                const odgovor = await fetch(
+                    `/api/sacuvani-oglasi?korisnik_id=${encodeURIComponent(korisnik.id)}`
+                );
+
+                const tekst = await odgovor.text();
+
+                let podaci;
+
+                try {
+                    podaci = JSON.parse(tekst);
+                } catch {
+                    throw new Error('Сервер није вратио исправан одговор.');
+                }
+
+                if (!odgovor.ok) {
+                    throw new Error(podaci.greska || 'Грешка при учитавању сачуваних огласа.');
+                }
+
+                oglasi = podaci.oglasi || [];
+
+                prikaziOglase();
+
+            } catch (error) {
+
+                lista.innerHTML = `
+                    <div class="moji-oglasi-prazno">
+                        <strong>Није могуће учитати сачуване огласе.</strong>
+                        <p>${escapeHtml(error.message)}</p>
+                        <button type="button" class="moji-pokusaj-btn" id="ponovo-ucitaj">
+                            Покушајте поново
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('ponovo-ucitaj')
+                    .addEventListener('click', ucitajSacuvaneOglase);
+            }
+        }
+
+        // =====================================
+        // PRIKAZ OGLASA
+        // =====================================
+
+        function prikaziOglase() {
+
+            if (oglasi.length === 0) {
+
+                lista.innerHTML = `
+                    <div class="moji-oglasi-prazno">
+                        <div class="moji-prazno-ikona">♡</div>
+                        <h3>Немате сачуваних огласа</h3>
+                        <p>
+                            Када сачувате неки оглас кликом на срце,
+                            он ће се појавити овде.
+                        </p>
+                        <a href="/oglasi/" class="moji-dodaj-oglas">
+                            Погледајте огласе
+                        </a>
+                    </div>
+                `;
+
+                return;
+            }
+
+            lista.innerHTML = '';
+
+            oglasi.forEach(oglas => {
+
+                const kartica = document.createElement('article');
+                kartica.className = 'moji-oglas-kartica';
+
+                const slikaOkvir = document.createElement('div');
+                slikaOkvir.className = 'moji-oglas-slika-okvir';
+
+                const slikaUrl = obradiSliku(oglas.slika_url);
+
+                const slika = document.createElement('img');
+                slika.className = 'moji-oglas-slika';
+                slika.alt = oglas.naslov || 'Слика огласа';
+
+                if (slikaUrl) {
+
+                    slika.src = slikaUrl;
+
+                    slika.onerror = () => {
+                        slika.style.display = 'none';
+                        slikaOkvir.innerHTML = '<span>Нема слике</span>';
+                    };
+
+                } else {
+
+                    slika.style.display = 'none';
+                    slikaOkvir.innerHTML = '<span>Нема слике</span>';
+
+                }
+
+                slikaOkvir.appendChild(slika);
+
+                const telo = document.createElement('div');
+                telo.className = 'moji-oglas-podaci';
+
+                const naslov = document.createElement('h3');
+                naslov.className = 'moji-oglas-naslov';
+                naslov.textContent = oglas.naslov || 'Оглас без наслова';
+
+                const mesto = document.createElement('p');
+                mesto.className = 'moji-oglas-mesto';
+                mesto.textContent = '📍 ' + (oglas.mesto || 'Место није наведено');
+
+                const cena = document.createElement('strong');
+                cena.className = 'moji-oglas-cena';
+                cena.textContent = formatCena(oglas.cena, oglas.valuta);
+
+                const detalji = document.createElement('div');
+                detalji.className = 'moji-oglas-detalji';
+
+                detalji.appendChild(mesto);
+                detalji.appendChild(cena);
+
+                telo.appendChild(naslov);
+                telo.appendChild(detalji);
+
+                const akcije = document.createElement('div');
+                akcije.className = 'moji-oglas-akcije';
+
+                const pogledaj = document.createElement('a');
+                pogledaj.className = 'moji-akcija izmeni';
+                pogledaj.href = `/oglas/?id=${encodeURIComponent(oglas.id)}`;
+                pogledaj.textContent = 'Погледај оглас';
+
+                const ukloni = document.createElement('button');
+                ukloni.type = 'button';
+                ukloni.className = 'moji-akcija obrisi';
+                ukloni.textContent = 'Уклони из сачуваних';
+
+                ukloni.addEventListener('click', () => {
+                    ukloniSacuvaniOglas(oglas.id, ukloni);
+                });
+
+                akcije.appendChild(pogledaj);
+                akcije.appendChild(ukloni);
+
+                kartica.appendChild(slikaOkvir);
+                kartica.appendChild(telo);
+                kartica.appendChild(akcije);
+
+                lista.appendChild(kartica);
+
+            });
+        }
+
+        // =====================================
+        // UKLANJANJE IZ SAČUVANIH
+        // =====================================
+
+        async function ukloniSacuvaniOglas(oglasId, dugme) {
+
+            dugme.disabled = true;
+            dugme.textContent = 'Уклањање...';
+
+            try {
+
+                const odgovor = await fetch('/api/sacuvani-oglasi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        akcija: 'ukloni',
+                        korisnik_id: korisnik.id,
+                        oglas_id: oglasId
+                    })
+                });
+
+                const tekst = await odgovor.text();
+
+                let podaci;
+
+                try {
+                    podaci = JSON.parse(tekst);
+                } catch {
+                    throw new Error('Сервер није вратио исправан одговор.');
+                }
+
+                if (!odgovor.ok) {
+                    throw new Error(podaci.greska || 'Оглас није могао бити уклоњен.');
+                }
+
+                oglasi = oglasi.filter(o => Number(o.id) !== Number(oglasId));
+
+                prikaziOglase();
+
+            } catch (error) {
+
+                alert(error.message);
+                dugme.disabled = false;
+                dugme.textContent = 'Уклони из сачуваних';
+
+            }
+        }
+
+        await ucitajSacuvaneOglase();
+
+    });
+    </script>
+
+    <script src="/app.js"></script>
+    <script src="/loading.js"></script>
+    <script src="/header.js"></script>
+
+</body>
+</html>

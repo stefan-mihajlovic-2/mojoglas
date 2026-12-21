@@ -1,0 +1,836 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поруке - МојОглас</title>
+      <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+
+            <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+
+            <div class="pretraga-grupa">
+                <a href="/oglasi/?kategorija=sve" class="dugme-kategorije">Све категорије</a>
+                <form id="forma-pretraga" class="pretraga-forma">
+                    <input type="text" id="polje-pretraga" placeholder="Претражите огласе...">
+                    <button type="submit" class="dugme-lupa" aria-label="Претражи">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="akcija-grupa">
+                <a href="/novi-oglas/" id="dugme-postavi-oglas" class="dugme-postavi">+ Поставите оглас</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="kontejner glavni-raspored">
+        <aside class="leva-traka">
+            <div id="korisnik-blok" class="korisnik-kartica">
+                <div class="korisnik-zaglavlje">
+                    <img id="korisnik-slika" src="/favicon.png" alt="Профил" class="profilna-slika-krug">
+                    <div class="korisnik-info">
+                        <strong id="korisnik-ime-prezime"></strong>
+                        <span id="korisnik-username"></span>
+                    </div>
+                </div>
+
+                <nav class="bocni-meni">
+                    <a href="/moji-oglasi/" class="bocni-link">Моји огласи</a>
+                    <a href="/poruke/" class="bocni-link" style="background-color:#eef4fb; color:#0066cc; font-weight:600;">Поруке</a>
+                    <a href="/sacuvani-oglasi/" class="bocni-link">Сачувани огласи</a>
+                    <hr class="linija-razdvajanja">
+                    <a href="/podesavanja-naloga/" class="bocni-link">Подешавања налога</a>
+                    <button type="button" id="dugme-odjava" class="bocni-link dugme-tekst">Одјави се</button>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="desni-sadrzaj">
+            <div class="cet-okvir">
+                <div class="cet-lista-razgovora" id="lista-razgovora">
+                    <div class="cet-lista-zaglavlje">Разговори</div>
+                    <div id="razgovori-stavke" class="razgovori-stavke">
+                        <p class="cet-prazno-tekst">Учитавање разговора...</p>
+                    </div>
+                </div>
+
+                <div class="cet-prozor" id="cet-prozor">
+                    <div id="cet-prazan-ekran" class="cet-prazan-ekran">
+                        <p>Изаберите разговор са леве стране или пошаљите поруку са неког огласа.</p>
+                    </div>
+
+                    <div id="cet-aktivan-ekran" class="cet-aktivan-ekran skriveno">
+                        <div class="cet-sagovornik-traka">
+                            <button type="button" id="cet-nazad-btn" class="cet-nazad-btn" aria-label="Назад">&larr;</button>
+                            <strong id="cet-sagovornik-ime" style="flex:1;"></strong>
+                            <button type="button" id="dugme-blokiraj" class="dugme-blok-malo">Блокирај корисника</button>
+                        </div>
+
+                        <a href="#" id="cet-oglas-kartica" class="cet-oglas-traka">
+                            <img id="cet-oglas-slika" src="/favicon.png" alt="Оглас">
+                            <div class="cet-oglas-info">
+                                <div id="cet-oglas-naslov" class="cet-oglas-naslov"></div>
+                                <div class="cet-oglas-meta">
+                                    <span id="cet-oglas-cena" class="cet-oglas-cena"></span>
+                                    <span id="cet-oglas-mesto" class="cet-oglas-mesto"></span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <div class="cet-poruke-lista" id="cet-poruke-lista"></div>
+
+                        <div id="cet-blok-obavestenje" class="cet-blok-traka skriveno"></div>
+
+                        <div id="smajli-panel" class="smajli-panel skriveno"></div>
+
+                        <form id="cet-forma-slanje" class="cet-unos-traka">
+                            <button type="button" id="dugme-smajli" class="cet-alat-btn" title="Убаци смајли">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                                    <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                    <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                                </svg>
+                            </button>
+
+                            <button type="button" id="dugme-otvori-adresu" class="cet-alat-btn" title="Пошаљи сачувану адресу">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </button>
+
+                            <textarea id="cet-tekst-input" rows="1" placeholder="Унесите Вашу поруку..."></textarea>
+                            <button type="submit" class="dugme-posalji-cet">Пошаљи</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="adresa-modal" class="modal-pozadina skriveno">
+        <div class="modal-kutija">
+            <div class="modal-zaglavlje">
+                <h3>Слање адресе за испоруку</h3>
+                <button type="button" id="zatvori-adresa-modal" class="modal-zatvori" aria-label="Затвори">X</button>
+            </div>
+
+            <div id="adresa-modal-sadrzaj">
+                <form id="adresa-slanje-forma" class="auth-forma">
+                    <div class="plutajuce-polje">
+                        <input type="text" id="adr-ime" placeholder=" " required>
+                        <label for="adr-ime">Име и презиме</label>
+                    </div>
+                    <div class="forma-red-dva">
+                        <div class="plutajuce-polje">
+                            <input type="text" id="adr-mesto" placeholder=" " required>
+                            <label for="adr-mesto">Место</label>
+                        </div>
+                        <div class="plutajuce-polje">
+                            <input type="text" id="adr-grad" placeholder=" " required>
+                            <label for="adr-grad">Град</label>
+                        </div>
+                    </div>
+                    <div class="forma-red-dva">
+                        <div class="plutajuce-polje">
+                            <input type="text" id="adr-postanski" placeholder=" " required>
+                            <label for="adr-postanski">Поштански број</label>
+                        </div>
+                        <div class="plutajuce-polje">
+                            <input type="text" id="adr-telefon" placeholder=" " required>
+                            <label for="adr-telefon">Број телефона</label>
+                        </div>
+                    </div>
+                    <div class="plutajuce-polje">
+                        <textarea id="adr-napomena" rows="3" placeholder=" "></textarea>
+                        <label for="adr-napomena">Напомена (опционо)</label>
+                    </div>
+
+                    <label class="sacuvaj-adr-check">
+                        <input type="checkbox" id="adr-zapamti" checked>
+                        Сачувај ову адресу на налогу за следећи пут
+                    </label>
+
+                    <button type="submit" class="dugme-prijava-puno">Пошаљи адресу у поруци</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function escapeHtml(vrednost) {
+        return String(vrednost ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function bezbedanUrl(url, fallback = '/favicon.png') {
+        if (typeof url !== 'string' || !url.trim()) return fallback;
+        const trimmed = url.trim();
+
+        if (
+            trimmed.startsWith('/') ||
+            trimmed.startsWith('https://') ||
+            trimmed.startsWith('http://')
+        ) {
+            return trimmed;
+        }
+
+        return fallback;
+    }
+
+    let mojKorisnik = null;
+
+    try {
+        const sacuvano = localStorage.getItem('prijavljen_korisnik');
+        mojKorisnik = sacuvano ? JSON.parse(sacuvano) : null;
+    } catch {
+        mojKorisnik = null;
+    }
+
+    if (!mojKorisnik || !mojKorisnik.id) {
+        window.location.href = '/login/';
+    }
+
+    const params = new URLSearchParams(window.location.search);
+
+    let aktivniOglasId = params.get('oglasId');
+    let aktivniSagovornikId = params.get('userId');
+
+    let jaBlokirao = false;
+    let meneBlokirao = false;
+    let osvezavanjeInterval = null;
+    let slanjeUToku = false;
+
+    const smajlijiLista = [
+        '😀','😁','😂','🤣','😊','😉','😍','😘','😎','🤔',
+        '😐','😮','😢','😭','😡','👍','👎','👌','🤝','🙏',
+        '💪','❤️','🔥','✅','❌','📦','💰','🚗','📱','💻'
+    ];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!mojKorisnik || !mojKorisnik.id) return;
+
+        popuniSmajliPanel();
+
+        await ucitajListuRazgovora();
+
+        if (aktivniOglasId && aktivniSagovornikId) {
+            await otvoriRazgovor(aktivniOglasId, aktivniSagovornikId);
+            pokreniOsvezavanje();
+        }
+
+        const inputPolje = document.getElementById('cet-tekst-input');
+        const formaSlanje = document.getElementById('cet-forma-slanje');
+
+        inputPolje.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                formaSlanje.requestSubmit();
+            }
+        });
+
+        formaSlanje.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (slanjeUToku) return;
+
+            const tekst = inputPolje.value.trim();
+
+            if (!tekst || !aktivniOglasId || !aktivniSagovornikId) return;
+            if (jaBlokirao || meneBlokirao) return;
+
+            slanjeUToku = true;
+
+            const dugmeSlanje = formaSlanje.querySelector('button[type="submit"]');
+
+            if (dugmeSlanje) dugmeSlanje.disabled = true;
+
+            inputPolje.value = '';
+            document.getElementById('smajli-panel').classList.add('skriveno');
+
+            try {
+                const poslato = await posaljiTekstPoruke(tekst);
+
+                if (!poslato && !inputPolje.value.trim()) {
+                    inputPolje.value = tekst;
+                    inputPolje.focus();
+                    alert('Порука није послата. Покушајте поново.');
+                }
+            } finally {
+                slanjeUToku = false;
+
+                if (dugmeSlanje) dugmeSlanje.disabled = false;
+            }
+        });
+
+        document.getElementById('dugme-smajli').addEventListener('click', () => {
+            document.getElementById('smajli-panel').classList.toggle('skriveno');
+        });
+
+        document.getElementById('dugme-blokiraj').addEventListener('click', async () => {
+            if (!aktivniSagovornikId) return;
+
+            const akcija = jaBlokirao ? 'odblokiraj' : 'blokiraj';
+
+            try {
+                const res = await fetch('/api/poruke', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        akcija,
+                        blokirao_id: mojKorisnik.id,
+                        blokirani_id: aktivniSagovornikId
+                    })
+                });
+
+                if (!res.ok) throw new Error('Грешка при промени блокирања.');
+
+                await osveziPorukeSamo(aktivniOglasId, aktivniSagovornikId);
+            } catch (err) {
+                console.error('Грешка при блокирању:', err);
+            }
+        });
+
+        document.getElementById('dugme-otvori-adresu').addEventListener('click', async () => {
+            const modal = document.getElementById('adresa-modal');
+            modal.classList.remove('skriveno');
+
+            try {
+                const res = await fetch(`/api/korisnik?id=${encodeURIComponent(mojKorisnik.id)}`);
+                const data = await res.json();
+
+                if (data.korisnik) {
+                    const k = data.korisnik;
+                    const punoIme = `${k.ime || ''} ${k.prezime || ''}`.trim();
+
+                    document.getElementById('adr-ime').value = k.adresa_ime || punoIme;
+                    document.getElementById('adr-mesto').value = k.adresa_mesto || k.mesto || '';
+                    document.getElementById('adr-grad').value = k.adresa_grad || '';
+                    document.getElementById('adr-postanski').value = k.adresa_postanski || '';
+                    document.getElementById('adr-telefon').value = k.adresa_telefon || k.telefon || '';
+                    document.getElementById('adr-napomena').value = '';
+                }
+            } catch (err) {
+                console.error('Грешка при учитавању адресе:', err);
+            }
+        });
+
+        document.getElementById('zatvori-adresa-modal').addEventListener('click', () => {
+            document.getElementById('adresa-modal').classList.add('skriveno');
+        });
+
+        document.getElementById('adresa-slanje-forma').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!aktivniOglasId || !aktivniSagovornikId) return;
+
+            const ime = document.getElementById('adr-ime').value.trim();
+            const mesto = document.getElementById('adr-mesto').value.trim();
+            const grad = document.getElementById('adr-grad').value.trim();
+            const postanski = document.getElementById('adr-postanski').value.trim();
+            const telefon = document.getElementById('adr-telefon').value.trim();
+            const napomena = document.getElementById('adr-napomena').value.trim();
+            const zapamti = document.getElementById('adr-zapamti').checked;
+
+            if (zapamti) {
+                try {
+                    await fetch('/api/korisnik', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            akcija: 'sacuvaj_adresu',
+                            id: mojKorisnik.id,
+                            adresa_ime: ime,
+                            adresa_mesto: mesto,
+                            adresa_grad: grad,
+                            adresa_postanski: postanski,
+                            adresa_telefon: telefon
+                        })
+                    });
+                } catch (err) {
+                    console.error('Грешка при чувању адресе:', err);
+                }
+            }
+
+            let formatiranaAdresa =
+                `ПОДАЦИ ЗА СЛАЊЕ:\n` +
+                `Име и презиме: ${ime}\n` +
+                `Место: ${mesto}\n` +
+                `Град: ${grad}\n` +
+                `Поштански број: ${postanski}\n` +
+                `Број телефона: ${telefon}`;
+
+            if (napomena) {
+                formatiranaAdresa += `\nНапомена: ${napomena}`;
+            }
+
+            document.getElementById('adresa-modal').classList.add('skriveno');
+
+            const poslato = await posaljiTekstPoruke(formatiranaAdresa);
+
+            if (!poslato) {
+                alert('Адреса није послата. Покушајте поново.');
+            }
+        });
+
+        document.getElementById('cet-nazad-btn').addEventListener('click', () => {
+            document.querySelector('.cet-okvir').classList.remove('mobilni-otvoren-cet');
+        });
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (osvezavanjeInterval) clearInterval(osvezavanjeInterval);
+    });
+
+    function pokreniOsvezavanje() {
+        if (osvezavanjeInterval) clearInterval(osvezavanjeInterval);
+
+        osvezavanjeInterval = setInterval(() => {
+            if (aktivniOglasId && aktivniSagovornikId) {
+                osveziPorukeSamo(aktivniOglasId, aktivniSagovornikId);
+            }
+        }, 4000);
+    }
+
+    function popuniSmajliPanel() {
+        const panel = document.getElementById('smajli-panel');
+        const input = document.getElementById('cet-tekst-input');
+
+        panel.innerHTML = '';
+
+        smajlijiLista.forEach((smajli) => {
+            const btn = document.createElement('button');
+
+            btn.type = 'button';
+            btn.className = 'smajli-stavka';
+            btn.textContent = smajli;
+
+            btn.addEventListener('click', () => {
+                input.value += smajli;
+                input.focus();
+            });
+
+            panel.appendChild(btn);
+        });
+    }
+
+    function dodajPrivremenuPoruku(tekst, privremeniId) {
+        const lista = document.getElementById('cet-poruke-lista');
+
+        const prazanRazgovor = lista.querySelector('.cet-prazan-razgovor');
+
+        if (prazanRazgovor) {
+            lista.innerHTML = '';
+        }
+
+        const red = document.createElement('div');
+        red.className = 'poruka-red moja';
+        red.dataset.privremeniId = privremeniId;
+
+        const balon = document.createElement('div');
+        balon.className = 'poruka-balon';
+
+        const tekstEl = document.createElement('div');
+        tekstEl.className = 'poruka-tekst';
+        tekstEl.textContent = tekst;
+
+        const donjiRed = document.createElement('div');
+        donjiRed.className = 'poruka-donji-red';
+
+        const vremeEl = document.createElement('span');
+        vremeEl.className = 'poruka-vreme';
+        vremeEl.textContent = new Date().toLocaleTimeString('sr-RS', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        donjiRed.appendChild(vremeEl);
+        balon.appendChild(tekstEl);
+        balon.appendChild(donjiRed);
+        red.appendChild(balon);
+
+        lista.appendChild(red);
+        lista.scrollTop = lista.scrollHeight;
+
+        return red;
+    }
+
+    async function posaljiTekstPoruke(tekst) {
+        const oglasId = aktivniOglasId;
+        const sagovornikId = aktivniSagovornikId;
+
+        const privremeniId = `privremena-${Date.now()}`;
+        const privremeniRed = dodajPrivremenuPoruku(tekst, privremeniId);
+
+        try {
+            const res = await fetch('/api/poruke', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    oglas_id: oglasId,
+                    posiljalac_id: mojKorisnik.id,
+                    primalac_id: sagovornikId,
+                    tekst
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error('Сервер није прихватио поруку.');
+            }
+
+            await Promise.allSettled([
+                osveziPorukeSamo(oglasId, sagovornikId),
+                ucitajListuRazgovora()
+            ]);
+
+            return true;
+
+        } catch (err) {
+            console.error('Грешка при слању поруке:', err);
+
+            privremeniRed.remove();
+
+            await osveziPorukeSamo(oglasId, sagovornikId);
+
+            return false;
+        }
+    }
+
+    function izvuciPrvuSliku(slikaPolje) {
+        if (!slikaPolje) return '/favicon.png';
+
+        try {
+            const niz = JSON.parse(slikaPolje);
+
+            if (Array.isArray(niz) && niz.length > 0) {
+                return bezbedanUrl(niz[0]);
+            }
+        } catch {}
+
+        return bezbedanUrl(slikaPolje);
+    }
+
+    async function ucitajListuRazgovora() {
+        const kontejner = document.getElementById('razgovori-stavke');
+
+        try {
+            const res = await fetch(
+                `/api/poruke?korisnik_id=${encodeURIComponent(mojKorisnik.id)}`
+            );
+
+            const data = await res.json();
+
+            if (!res.ok || !Array.isArray(data.razgovori) || data.razgovori.length === 0) {
+                kontejner.innerHTML = '<p class="cet-prazno-tekst">Још увек немате порука.</p>';
+                return;
+            }
+
+            kontejner.innerHTML = '';
+
+            data.razgovori.forEach((r) => {
+                const stavka = document.createElement('a');
+
+                stavka.href =
+                    `/poruke/?oglasId=${encodeURIComponent(r.oglas_id)}&userId=${encodeURIComponent(r.sagovornik_id)}`;
+
+                const jeAktivan =
+                    String(r.oglas_id) === String(aktivniOglasId) &&
+                    String(r.sagovornik_id) === String(aktivniSagovornikId);
+
+                stavka.className =
+                    'razgovor-stavka' +
+                    (jeAktivan ? ' aktivna' : '') +
+                    (r.neprocitano ? ' neprocitano' : '');
+
+                stavka.innerHTML = `
+                    <img src="${escapeHtml(izvuciPrvuSliku(r.oglas_slika))}" alt="Оглас" class="razgovor-slika">
+                    <div class="razgovor-tekstovi">
+                        <div class="razgovor-ime">${escapeHtml(r.sagovornik_ime)}</div>
+                        <div class="razgovor-oglas">${escapeHtml(r.oglas_naslov)}</div>
+                        <div class="razgovor-poslednja">${escapeHtml(r.poslednja_poruka)}</div>
+                    </div>
+                `;
+
+                stavka.addEventListener('click', async (e) => {
+                    e.preventDefault();
+
+                    aktivniOglasId = r.oglas_id;
+                    aktivniSagovornikId = r.sagovornik_id;
+
+                    history.replaceState(null, '', stavka.href);
+
+                    await otvoriRazgovor(aktivniOglasId, aktivniSagovornikId);
+
+                    pokreniOsvezavanje();
+
+                    await ucitajListuRazgovora();
+                });
+
+                kontejner.appendChild(stavka);
+            });
+
+        } catch (err) {
+            console.error('Грешка при учитавању разговора:', err);
+            kontejner.innerHTML = '<p class="cet-prazno-tekst">Грешка при учитавању.</p>';
+        }
+    }
+
+    async function otvoriRazgovor(oglasId, sagovornikId) {
+        document.getElementById('cet-prazan-ekran').classList.add('skriveno');
+        document.getElementById('cet-aktivan-ekran').classList.remove('skriveno');
+        document.querySelector('.cet-okvir').classList.add('mobilni-otvoren-cet');
+
+        try {
+            const res = await fetch(
+                `/api/poruke?korisnik_id=${encodeURIComponent(mojKorisnik.id)}&oglas_id=${encodeURIComponent(oglasId)}&sagovornik_id=${encodeURIComponent(sagovornikId)}`
+            );
+
+            const data = await res.json();
+
+            if (!res.ok) return;
+
+            if (data.sagovornik) {
+                const s = data.sagovornik;
+
+                document.getElementById('cet-sagovornik-ime').textContent =
+                    `${s.ime || ''} ${s.prezime || ''} (@${s.username || ''})`.trim();
+            }
+
+            if (data.oglas) {
+                const kartica = document.getElementById('cet-oglas-kartica');
+
+                kartica.href = `/oglas/?id=${encodeURIComponent(data.oglas.id)}`;
+
+                document.getElementById('cet-oglas-slika').src =
+                    izvuciPrvuSliku(data.oglas.slika_url);
+
+                document.getElementById('cet-oglas-naslov').textContent =
+                    data.oglas.naslov || '';
+
+                document.getElementById('cet-oglas-cena').textContent =
+                    `${data.oglas.cena ?? ''} ${data.oglas.valuta || ''}`.trim();
+
+                document.getElementById('cet-oglas-mesto').textContent =
+                    data.oglas.mesto || '';
+            }
+
+            azurirajStatusBlokiranja(
+                Boolean(data.ja_blokirao),
+                Boolean(data.mene_blokirao)
+            );
+
+            renderujPoruke(data.poruke || [], data.sagovornik);
+
+        } catch (err) {
+            console.error('Грешка при отварању разговора:', err);
+        }
+    }
+
+    async function osveziPorukeSamo(oglasId, sagovornikId) {
+        try {
+            const res = await fetch(
+                `/api/poruke?korisnik_id=${encodeURIComponent(mojKorisnik.id)}&oglas_id=${encodeURIComponent(oglasId)}&sagovornik_id=${encodeURIComponent(sagovornikId)}`
+            );
+
+            const data = await res.json();
+
+            if (!res.ok) return;
+
+            azurirajStatusBlokiranja(
+                Boolean(data.ja_blokirao),
+                Boolean(data.mene_blokirao)
+            );
+
+            renderujPoruke(data.poruke || [], data.sagovornik);
+
+        } catch (err) {
+            console.error('Грешка при освежавању порука:', err);
+        }
+    }
+
+    function azurirajStatusBlokiranja(jaBlok, meneBlok) {
+        jaBlokirao = jaBlok;
+        meneBlokirao = meneBlok;
+
+        const blokBtn = document.getElementById('dugme-blokiraj');
+        const formaUnos = document.getElementById('cet-forma-slanje');
+        const blokObavestenje = document.getElementById('cet-blok-obavestenje');
+
+        blokBtn.textContent = jaBlokirao
+            ? 'Одблокирај корисника'
+            : 'Блокирај корисника';
+
+        blokBtn.classList.toggle('odblokiraj', jaBlokirao);
+
+        if (jaBlokirao || meneBlokirao) {
+            formaUnos.classList.add('skriveno');
+            blokObavestenje.classList.remove('skrivenо');
+
+            blokObavestenje.textContent = jaBlokirao
+                ? 'Блокирали сте овог корисника. Одблокирајте га ако желите поново да шаљете поруке.'
+                : 'Овај корисник вас је блокирао. Не можете слати поруке.';
+        } else {
+            formaUnos.classList.remove('skriveno');
+            blokObavestenje.classList.add('skriveno');
+        }
+    }
+
+    function renderujPoruke(poruke, sagovornik) {
+        const lista = document.getElementById('cet-poruke-lista');
+
+        const bioNaDnu =
+            lista.scrollHeight - lista.scrollTop <= lista.clientHeight + 60;
+
+        if (poruke.length === 0) {
+            const clanDatum = sagovornik && sagovornik.kreiran_u
+                ? new Date(sagovornik.kreiran_u).toLocaleDateString('sr-RS')
+                : '';
+
+            const imeSagovornika = sagovornik
+                ? `${sagovornik.ime || ''} ${sagovornik.prezime || ''}`.trim()
+                : '';
+
+            lista.innerHTML = `
+                <div class="cet-prazan-razgovor">
+                    <strong>${escapeHtml(imeSagovornika)}</strong>
+                    ${clanDatum ? `<div>Члан од ${escapeHtml(clanDatum)}</div>` : ''}
+                    <p>Напишите прву поруку испод или пошаљите адресу за слање.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        lista.innerHTML = '';
+
+        poruke.forEach((p) => {
+            const jeMoja = Number(p.posiljalac_id) === Number(mojKorisnik.id);
+
+            const red = document.createElement('div');
+            red.className = 'poruka-red ' + (jeMoja ? 'moja' : 'tudja');
+            red.dataset.porukaId = p.id;
+
+            const vreme = p.poslato_u
+                ? new Date(p.poslato_u).toLocaleTimeString('sr-RS', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+                : '';
+
+            const balon = document.createElement('div');
+            balon.className = 'poruka-balon';
+
+            const tekstEl = document.createElement('div');
+            tekstEl.className = 'poruka-tekst';
+            tekstEl.textContent = p.tekst ?? '';
+
+            const donjiRed = document.createElement('div');
+            donjiRed.className = 'poruka-donji-red';
+
+            if (jeMoja) {
+                const obrisiBtn = document.createElement('button');
+
+                obrisiBtn.type = 'button';
+                obrisiBtn.className = 'obrisi-poruku-btn';
+                obrisiBtn.dataset.id = p.id;
+                obrisiBtn.textContent = 'Обриши';
+
+                obrisiBtn.addEventListener('click', async () => {
+                    if (obrisiBtn.disabled) return;
+
+                    const potvrda = confirm('Да ли сте сигурни да желите да обришете ову поруку?');
+
+                    if (!potvrda) return;
+
+                    const sacuvaniRed = red;
+                    const roditelj = red.parentElement;
+                    const sledeciElement = red.nextSibling;
+
+                    obrisiBtn.disabled = true;
+                    red.remove();
+
+                    try {
+                        const res = await fetch('/api/poruke', {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                poruka_id: p.id,
+                                korisnik_id: mojKorisnik.id
+                            })
+                        });
+
+                        if (!res.ok) {
+                            throw new Error('Брисање није успело.');
+                        }
+
+                        await ucitajListuRazgovora();
+
+                        if (roditelj.children.length === 0) {
+                            roditelj.innerHTML = '<div class="cet-prazan-razgovor"><p>Разговор је празан.</p></div>';
+                        }
+
+                    } catch (err) {
+                        console.error('Грешка при брисању поруке:', err);
+
+                        if (sledeciElement && sledeciElement.parentElement === roditelj) {
+                            roditelj.insertBefore(sacuvaniRed, sledeciElement);
+                        } else {
+                            roditelj.appendChild(sacuvaniRed);
+                        }
+
+                        obrisiBtn.disabled = false;
+
+                        alert('Порука није обрисана. Покушајте поново.');
+                    }
+                });
+
+                donjiRed.appendChild(obrisiBtn);
+            }
+
+            const vremeEl = document.createElement('span');
+            vremeEl.className = 'poruka-vreme';
+            vremeEl.textContent = vreme;
+
+            donjiRed.appendChild(vremeEl);
+
+            balon.appendChild(tekstEl);
+            balon.appendChild(donjiRed);
+
+            red.appendChild(balon);
+
+            lista.appendChild(red);
+        });
+
+        if (bioNaDnu) {
+            lista.scrollTop = lista.scrollHeight;
+        }
+    }
+</script>
+
+<script src="../app.js"></script>
+<script src="../loading.js"></script>
+<script src="../header.js"></script>
+</body>
+</html>

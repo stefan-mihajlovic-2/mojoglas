@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МојОглас - Бесплатни огласи који трају заувек</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="../uploads/images/favikon.jpg" type="image/x-icon">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+
+            <div class="pretraga-grupa">
+                <a href="/oglasi/?kategorija=sve" id="dugme-kategorije" class="dugme-kategorije">Све категорије</a>
+                <form id="forma-pretraga" class="pretraga-forma">
+                    <input type="text" id="polje-pretraga" placeholder="Претражите огласе...">
+                    <button type="submit" class="dugme-lupa" aria-label="Претражи">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="akcija-grupa">
+                <div id="header-gost-akcije" class="header-gost">
+                    <a href="/prijava/" class="header-link-prijava">Пријава</a>
+                    <a href="/registracija/" class="header-dugme-registracija">Регистрација</a>
+                </div>
+                <a href="/novi-oglas/" id="dugme-postavi-oglas" class="dugme-postavi skriveno">+ Поставите оглас</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="kontejner glavni-raspored">
+        <aside class="leva-traka">
+            <div id="gost-blok" class="korisnik-kartica">
+                <p class="gost-tekst">Тренутно прегледате огласе као гост. Пријавите се да бисте постављали огласе и слали поруке.</p>
+                <a href="/prijava/" class="dugme-prijava-puno">Пријавите се</a>
+                <a href="/registracija/" class="dugme-registracija-puno">Регистрација</a>
+            </div>
+
+            <div id="korisnik-blok" class="korisnik-kartica skriveno">
+                <div class="korisnik-zaglavlje">
+                    <img id="korisnik-slika" src="https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80" alt="Профил" class="profilna-slika-krug">
+                    <div class="korisnik-info">
+                        <strong id="korisnik-ime-prezime"></strong>
+                        <span id="korisnik-username"></span>
+                    </div>
+                </div>
+
+                <nav class="bocni-meni">
+                    <a href="/moji-oglasi/" class="bocni-link">Моји огласи</a>
+                    <a href="/poruke/" class="bocni-link">Поруке</a>
+                    <a href="/sacuvani-oglasi/" class="bocni-link">Сачувани огласи</a>
+                    <hr class="linija-razdvajanja">
+                    <a href="/podesavanja-naloga/" class="bocni-link">Подешавања налога</a>
+                    <button type="button" id="dugme-odjava" class="bocni-link dugme-tekst">Одјави се</button>
+                </nav>
+            </div>
+
+            <div class="info-kartica">
+                <strong>Огласи без истека</strong>
+                <p>Сваки оглас је бесплатан и остаје активан заувек док га не паркирате или обришете.</p>
+            </div>
+        </aside>
+
+        <main class="desni-sadrzaj">
+            <section class="istaknute-kategorije">
+                <div class="promo-kartica">
+                    <div>
+                        <h3>Техника и телефони</h3>
+                        <p id="broj-tehnika">Учитавање...</p>
+                        <a href="/?kategorija=tehnika" class="dugme-pogledaj">Погледајте огласе</a>
+                    </div>
+                </div>
+                <div class="promo-kartica">
+                    <div>
+                        <h3>Возила и делови</h3>
+                        <p id="broj-vozila">Учитавање...</p>
+                        <a href="/?kategorija=vozila" class="dugme-pogledaj">Погледајте огласе</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="popularno-sekcija">
+                <h2>Категорије</h2>
+                <div class="kategorije-red" id="lista-kategorija">
+    <a href="/?kategorija=racunari" class="kat-stavka">
+        <div class="kat-krug">
+            <img src="/uploads/images/computer.png" alt="Рачунари" class="kat-ikona">
+        </div>
+        <span>Рачунари</span>
+    </a>
+    <a href="/?kategorija=telefoni" class="kat-stavka">
+        <div class="kat-krug">
+            <img src="https://cdn-icons-png.flaticon.com/512/4477/4477610.png" alt="Телефони" class="kat-ikona">
+        </div>
+        <span>Телефони</span>
+    </a>
+    <a href="/?kategorija=kuca" class="kat-stavka">
+        <div class="kat-krug">
+            <img src="https://cdn-icons-png.flaticon.com/512/6831/6831963.png" alt="Кућа и двориште" class="kat-ikona">
+        </div>
+        <span>Кућа и двориште</span>
+    </a>
+    <a href="/?kategorija=odeca" class="kat-stavka">
+        <div class="kat-krug">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_yj44ea1oyyXqfoG7zfdFjz2y7mfoF02sxXoVXONGCA&s=10" alt="Одећа и обућа" class="kat-ikona">
+        </div>
+        <span>Одећа и обућа</span>
+    </a>
+    <a href="/?kategorija=sport" class="kat-stavka">
+        <div class="kat-krug">
+            <img src="https://cdn-icons-png.flaticon.com/512/5351/5351478.png" alt="Спорт и бицикли" class="kat-ikona">
+        </div>
+        <span>Спорт и бицикли</span>
+    </a>
+    <a href="/?kategorija=ostalo" class="kat-stavka">
+        <div class="kat-krug">
+            <img src="https://w7.pngwing.com/pngs/267/532/png-transparent-computer-icons-icon-design-others-miscellaneous-blue-text.png" alt="Остало" class="kat-ikona">
+        </div>
+        <span>Остало</span>
+    </a>
+</div>
+
+            </section>
+
+            <section class="oglasi-sekcija">
+                <div class="sekcija-zaglavlje">
+                    <h2>Најновији огласи</h2>
+                    <select id="sortiranje">
+                        <option value="najnoviji">Најновији прво</option>
+                        <option value="jeftiniji">Цена: нижа ка вишој</option>
+                        <option value="skuplji">Цена: виша ка нижој</option>
+                    </select>
+                </div>
+
+                <div id="lista-oglasa" class="mreza-oglasa">
+                    <p id="status-poruka">Учитавање огласа из базе...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../app.js"></script>
+    <script src="../header.js"></script>
+</body>
+</html>

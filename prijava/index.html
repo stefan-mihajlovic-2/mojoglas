@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пријава - МојОглас</title>
+    <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../loading.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+           
+              <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+
+
+        </div>
+    </header>
+
+
+    <main class="auth-kontejner">
+        <div class="auth-kartica">
+            <h1>Пријава на налог</h1>
+            <p class="auth-podnaslov">Унесите своје корисничко име и лозинку.</p>
+
+            <div id="auth-greska" class="poruka-greska skriveno"></div>
+
+            <form id="login-forma" class="auth-forma">
+                <div class="plutajuce-polje">
+                    <input type="text" id="login-username" placeholder=" " required autocomplete="username">
+                    <label for="login-username">Корисничко име</label>
+                </div>
+
+                <div class="plutajuce-polje">
+                    <input type="password" id="login-lozinka" placeholder=" " required autocomplete="current-password">
+                    <label for="login-lozinka">Лозинка</label>
+                </div>
+
+                <button type="submit" class="dugme-prijava-puno" id="login-dugme">Пријави се</button>
+            </form>
+
+            <div class="auth-dno">
+                <span>Немате налог?</span>
+                <a href="/register/">Региструјте се</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('login-forma').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const greskaEl = document.getElementById('auth-greska');
+            const dugme = document.getElementById('login-dugme');
+            greskaEl.classList.add('skriveno');
+            dugme.disabled = true;
+            dugme.textContent = 'Пријављивање...';
+
+            const username = document.getElementById('login-username').value;
+            const lozinka = document.getElementById('login-lozinka').value;
+
+            try {
+                const odgovor = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ akcija: 'login', username, lozinka })
+                });
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok) {
+                    greskaEl.textContent = podaci.greska || 'Грешка при пријави.';
+                    greskaEl.classList.remove('skriveno');
+                    dugme.disabled = false;
+                    dugme.textContent = 'Пријави се';
+                    return;
+                }
+
+                localStorage.setItem('prijavljen_korisnik', JSON.stringify(podaci.korisnik));
+                window.location.href = '/';
+            } catch (err) {
+                greskaEl.textContent = 'Грешка при повезивању са сервером.';
+                greskaEl.classList.remove('skriveno');
+                dugme.disabled = false;
+                dugme.textContent = 'Пријави се';
+            }
+        });
+    </script>
+
+<script src="../app.js"></script>
+<script src="../loading.js"></script>
+<script src="../header.js"></script>
+</body>
+</html>

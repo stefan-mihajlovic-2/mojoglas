@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Преглед огласа - МојОглас</title>
+     <link rel="icon" type="image/png" href="../uploads/images/favikon.jpg">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <header class="zaglavlje">
+        <div class="kontejner zaglavlje-red">
+            <div class="logo-grupa">
+                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+            </div>
+
+              <div class="back-to-home">
+                <a href="/" class="dugme-nazad">Назад на почетну</a>
+            </div>
+
+            <div class="pretraga-grupa">
+                <a href="/oglasi/?kategorija=sve" class="dugme-kategorije">Све категорије</a>
+                <form id="forma-pretraga" class="pretraga-forma">
+                    <input type="text" id="polje-pretraga" placeholder="Претражите огласе...">
+                    <button type="submit" class="dugme-lupa" aria-label="Претражи">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <div class="akcija-grupa">
+                <div id="header-gost-akcije" class="header-gost">
+                    <a href="/login/" class="header-link-prijava">Пријава</a>
+                    <a href="/registracija/" class="header-dugme-registracija">Регистрација</a>
+                </div>
+                <a href="/novi-oglas/" id="dugme-postavi-oglas" class="dugme-postavi skrivenо">+ Поставите оглас</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="kontejner glavni-raspored">
+        <aside class="leva-traka">
+            <div id="gost-blok" class="korisnik-kartica">
+                <p class="gost-tekst">Пријавите се да бисте постављали огласе и слали поруке.</p>
+                <a href="/login/" class="dugme-prijava-puno">Пријавите се</a>
+                <a href="/registracija/" class="dugme-registracija-puno">Регистрација</a>
+            </div>
+
+            <div id="korisnik-blok" class="korisnik-kartica skriveno">
+                <div class="korisnik-zaglavlje">
+                    <img id="korisnik-slika" src="/favicon.png" alt="Профил" class="profilna-slika-krug">
+                    <div class="korisnik-info">
+                        <strong id="korisnik-ime-prezime"></strong>
+                        <span id="korisnik-username"></span>
+                    </div>
+                </div>
+
+                <nav class="bocni-meni">
+                    <a href="/moji-oglasi/" class="bocni-link">Моји огласи</a>
+                    <a href="/poruke/" class="bocni-link">Поруке</a>
+                    <a href="/sacuvani-oglasi/" class="bocni-link">Сачувани огласи</a>
+                    <hr class="linija-razdvajanja">
+                    <a href="/podesavanja-naloga/" class="bocni-link">Подешавања налога</a>
+                    <button type="button" id="dugme-odjava" class="bocni-link dugme-tekst">Одјави се</button>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="desni-sadrzaj" id="oglas-detalji-glavno">
+            <p id="status-poruka">Учитавање огласа...</p>
+        </main>
+    </div>
+
+    <script src="/app.js"></script>
+
+    <script>
+        function escapeHtml(vrednost) {
+            return String(vrednost ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function bezbedanUrl(url, fallback = '') {
+            if (typeof url !== 'string' || !url.trim()) {
+                return fallback;
+            }
+
+            const trimmed = url.trim();
+
+            if (
+                trimmed.startsWith('/') ||
+                trimmed.startsWith('https://') ||
+                trimmed.startsWith('http://') ||
+                trimmed.startsWith('data:image/')
+            ) {
+                return trimmed;
+            }
+
+            if (trimmed.startsWith('javascript:')) {
+                return fallback;
+            }
+
+            return '/' + trimmed.replace(/^\.?\//, '');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const oglasId = params.get('id');
+            const kontejner = document.getElementById('oglas-detalji-glavno');
+
+            if (!oglasId) {
+                kontejner.innerHTML = '<p id="status-poruka">Оглас није изабран.</p>';
+                return;
+            }
+
+            try {
+                const odgovor = await fetch(`/api/oglasi?id=${encodeURIComponent(oglasId)}`);
+                const podaci = await odgovor.json();
+
+                if (!odgovor.ok || !podaci.oglas) {
+                    kontejner.innerHTML = '<p id="status-poruka">Оглас није пронађен или је обрисан.</p>';
+                    return;
+                }
+
+                const o = podaci.oglas;
+
+                document.title = `${o.naslov || 'Оглас'} - МојОглас`;
+
+                // Učitavanje fotografija oglasa
+                let slike = [];
+
+                if (o.slika_url) {
+                    try {
+                        const parsirano = JSON.parse(o.slika_url);
+
+                        slike = Array.isArray(parsirano)
+                            ? parsirano
+                            : [o.slika_url];
+                    } catch {
+                        slike = [o.slika_url];
+                    }
+                }
+
+                slike = slike
+                    .map(url => bezbedanUrl(url, ''))
+                    .filter(Boolean);
+
+                if (slike.length === 0) {
+                    slike = ['/favicon.png'];
+                }
+
+                const datumKreiranja = o.kreiran_u
+                    ? new Date(o.kreiran_u).toLocaleDateString('sr-RS')
+                    : 'Непознато';
+
+                const datumClana = o.clan_od
+                    ? new Date(o.clan_od).toLocaleDateString('sr-RS')
+                    : 'Непознато';
+
+                const telefonTekst = o.telefon && o.telefon.trim() !== ''
+                    ? o.telefon.trim()
+                    : 'Није унет број';
+
+                const mestoTekst = o.mesto || o.korisnik_mesto || '';
+                const korisnikIdParam = encodeURIComponent(o.korisnik_id ?? '');
+
+                kontejner.innerHTML = `
+                    <div class="poruka-prodavcu-gornja">
+                        <button
+                            type="button"
+                            class="dugme-posalji-poruku"
+                            id="otvori-poruku-btn">
+                            Пошаљите поруку продавцу
+                        </button>
+                    </div>
+
+                    <div class="oglas-pregled-mreza">
+
+                        <div class="oglas-leva-kolona">
+                            <div class="galerija-kartica">
+                                <div class="galerija-okvir">
+                                    <div class="galerija-traka-malih" id="galerija-male"></div>
+
+                                    <div class="galerija-glavna-slika">
+                                        <button
+                                            type="button"
+                                            class="galerija-strelica levo"
+                                            id="slika-prethodna"
+                                            aria-label="Претходна слика">
+                                            &lt;
+                                        </button>
+
+                                        <img
+                                            id="glavna-slika-prikaz"
+                                            src="${escapeHtml(slike[0])}"
+                                            alt="${escapeHtml(o.naslov)}">
+
+                                        <button
+                                            type="button"
+                                            class="galerija-strelica desno"
+                                            id="slika-sledeca"
+                                            aria-label="Следећа слика">
+                                            &gt;
+                                        </button>
+
+                                        <div class="galerija-brojac" id="galerija-brojac">
+                                            1 од ${slike.length}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="opis-kartica">
+                                <div class="oglas-zaglavlje-info">
+                                    <span class="oglas-kategorija-bedz">
+                                        ${escapeHtml(o.kategorija)}
+                                    </span>
+
+                                    <span class="oglas-datum">
+                                        Објављено: ${escapeHtml(datumKreiranja)}
+                                    </span>
+                                </div>
+
+                                <h1 class="oglas-veliki-naslov">
+                                    ${escapeHtml(o.naslov)}
+                                </h1>
+
+                                <div class="oglas-velika-cena">
+                                    ${escapeHtml(o.cena)} ${escapeHtml(o.valuta)}
+                                </div>
+
+                                <hr class="linija-razdvajanja">
+
+                                <h2>Опис огласа</h2>
+
+                                <div class="oglas-pun-opis">
+                                    ${escapeHtml(o.opis)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="oglas-desna-kolona">
+                            <div class="prodavac-kartica">
+
+                                <div class="prodavac-podaci">
+                                    <div class="prodavac-ime">
+                                        ${escapeHtml(o.ime)} ${escapeHtml(o.prezime)}
+                                        <span>(@${escapeHtml(o.username)})</span>
+                                    </div>
+
+                                    <div class="prodavac-mesto">
+                                        ${escapeHtml(mestoTekst)}
+                                    </div>
+
+                                    <div class="prodavac-clan">
+                                        Члан од ${escapeHtml(datumClana)}
+                                    </div>
+                                </div>
+
+                                <hr class="linija-razdvajanja">
+
+                                <div class="prodavac-akcije">
+                                    <a
+                                        href="/oglasi/?korisnik=${korisnikIdParam}"
+                                        class="prodavac-link">
+                                        Сви огласи корисника
+                                    </a>
+
+                                    <button
+                                        type="button"
+                                        class="prodavac-link dugme-telefon"
+                                        id="prikazi-telefon-btn">
+                                        Клик за број телефона
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+
+                // GALERIJA SLIKA
+                let trenutniIndeks = 0;
+
+                const glavnaImg = document.getElementById('glavna-slika-prikaz');
+                const brojacEl = document.getElementById('galerija-brojac');
+                const maleKontejner = document.getElementById('galerija-male');
+                const btnPrethodna = document.getElementById('slika-prethodna');
+                const btnSledeca = document.getElementById('slika-sledeca');
+
+                function osveziGaleriju() {
+                    glavnaImg.src = slike[trenutniIndeks];
+
+                    brojacEl.textContent =
+                        `${trenutniIndeks + 1} од ${slike.length}`;
+
+                    document.querySelectorAll('.mala-slika-btn').forEach((el, idx) => {
+                        el.classList.toggle('aktivna', idx === trenutniIndeks);
+                    });
+                }
+
+                slike.forEach((src, idx) => {
+                    const btn = document.createElement('button');
+
+                    btn.type = 'button';
+                    btn.className =
+                        'mala-slika-btn' + (idx === 0 ? ' aktivna' : '');
+
+                    const img = document.createElement('img');
+
+                    img.src = src;
+                    img.alt = `Слика ${idx + 1}`;
+
+                    btn.appendChild(img);
+
+                    btn.addEventListener('click', () => {
+                        trenutniIndeks = idx;
+                        osveziGaleriju();
+                    });
+
+                    maleKontejner.appendChild(btn);
+                });
+
+                if (slike.length <= 1) {
+                    btnPrethodna.classList.add('skriveno');
+                    btnSledeca.classList.add('skrivenо');
+                }
+
+                btnPrethodna.addEventListener('click', () => {
+                    trenutniIndeks =
+                        (trenutniIndeks - 1 + slike.length) % slike.length;
+
+                    osveziGaleriju();
+                });
+
+                btnSledeca.addEventListener('click', () => {
+                    trenutniIndeks =
+                        (trenutniIndeks + 1) % slike.length;
+
+                    osveziGaleriju();
+                });
+
+                // PRIKAZ BROJA TELEFONA
+                document
+                    .getElementById('prikazi-telefon-btn')
+                    .addEventListener('click', function () {
+                        this.textContent = telefonTekst;
+                        this.style.fontWeight = '700';
+                        this.style.color = '#0066cc';
+                    });
+
+                // SLANJE PORUKE PRODAVCU
+                document
+                    .getElementById('otvori-poruku-btn')
+                    .addEventListener('click', () => {
+                        let ulogovan = null;
+
+                        try {
+                            ulogovan = JSON.parse(
+                                localStorage.getItem('prijavljen_korisnik') || 'null'
+                            );
+                        } catch {
+                            ulogovan = null;
+                        }
+
+                        if (!ulogovan || !ulogovan.id) {
+                            window.location.href = '/login/';
+                            return;
+                        }
+
+                        if (Number(ulogovan.id) === Number(o.korisnik_id)) {
+                            alert('Не можете послати поруку сами себи на сопствени оглас.');
+                            return;
+                        }
+
+                        window.location.href =
+                            `/poruke/?oglasId=${encodeURIComponent(o.id)}&userId=${encodeURIComponent(o.korisnik_id)}`;
+                    });
+
+            } catch (err) {
+                console.error('Greška pri učitavanju oglasa:', err);
+
+                kontejner.innerHTML =
+                    '<p id="status-poruka">Грешка при учитавању огласа.</p>';
+            }
+        });
+    </script>
+
+    <script src="../loading.js"></script>
+    <script src="../header.js"></script>
+</body>
+</html>

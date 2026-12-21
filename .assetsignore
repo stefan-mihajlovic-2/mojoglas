@@ -1,0 +1,12 @@
+# Worker and server-side source files
+worker.js
+wrangler.jsonc
+package.json
+package-lock.json
+server.js
+functions/
+api/
+node_modules/
+.git/
+.env
+.dev.vars

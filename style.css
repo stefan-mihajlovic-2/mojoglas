@@ -2454,3 +2454,133 @@ a {
 #nl-badge-frame {
     display: none !important;
 }
+
+
+/* ==========================================
+   GLOBALNI SIDEBAR
+========================================== */
+:root {
+    --sidebar-width: 258px;
+    --sidebar-collapsed-width: 76px;
+}
+body {
+    padding-left: var(--sidebar-width);
+    transition: padding-left .25s ease;
+}
+body.sidebar-suzен {
+    padding-left: var(--sidebar-collapsed-width);
+}
+.mojoglas-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1200;
+    width: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 13px;
+    color: #253247;
+    background: #fff;
+    border-right: 1px solid #e4e9f0;
+    box-shadow: 4px 0 22px rgba(25, 45, 75, .045);
+    transition: width .25s ease, transform .25s ease;
+}
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 43px;
+    padding: 0 5px 17px;
+    border-bottom: 1px solid #edf0f4;
+}
+.sidebar-logo {
+    color: #0056b3;
+    font-size: 23px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+    white-space: nowrap;
+}
+.sidebar-logo span { color: #d92b2b; }
+.sidebar-collapse {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e5eaf0;
+    border-radius: 9px;
+    color: #52647a;
+    background: #f8fafc;
+    cursor: pointer;
+}
+.sidebar-collapse:hover { color: #0066cc; background: #eef5fc; }
+.sidebar-user {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    padding: 13px 5px;
+    border-bottom: 1px solid #edf0f4;
+}
+.sidebar-profile { display:flex; align-items:center; gap:11px; min-width:0; width:100%; }
+.sidebar-avatar {
+    width: 43px; height:43px; border-radius:50%; object-fit:cover;
+    border: 2px solid #e1edfa; flex-shrink:0;
+}
+.sidebar-user-info { display:flex; flex-direction:column; min-width:0; }
+.sidebar-user-info strong { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sidebar-user-info span { color:#8290a2; font-size:12px; }
+.sidebar-guest { display:flex; flex-direction:column; gap:7px; font-size:12px; color:#748196; }
+.sidebar-guest i { font-size:19px; color:#0066cc; }
+.sidebar-guest a { color:#0066cc; font-weight:700; }
+.sidebar-nav { display:flex; flex-direction:column; gap:5px; padding-top:15px; }
+.sidebar-link {
+    display:flex; align-items:center; gap:15px; min-height:44px; width:100%;
+    padding:0 13px; border:0; border-radius:9px; background:transparent;
+    color:#526176; font:600 13px inherit; text-align:left; cursor:pointer;
+    white-space:nowrap; transition:background .16s,color .16s;
+}
+.sidebar-link i { width:20px; flex:0 0 20px; text-align:center; font-size:16px; }
+.sidebar-link:hover { color:#0066cc; background:#f0f6fc; }
+.sidebar-link.active { color:#005db8; background:#eaf3fc; }
+.sidebar-postavi { color:#fff; background:#d92b2b; margin:4px 0; }
+.sidebar-postavi:hover { color:#fff; background:#b82222; }
+.sidebar-separator { height:1px; background:#edf0f4; margin:9px 5px; }
+.sidebar-logout { color:#c52b2b; margin-top:2px; }
+.sidebar-logout:hover { color:#b82222; background:#fff1f1; }
+.sidebar-footer {
+    display:flex; align-items:center; gap:12px; margin-top:auto;
+    padding:15px 13px 3px; border-top:1px solid #edf0f4;
+    color:#9aa5b4; font-size:11px;
+}
+.sidebar-overlay { display:none; }
+body.sidebar-suzен .mojoglas-sidebar { width:var(--sidebar-collapsed-width); padding-left:10px; padding-right:10px; }
+body.sidebar-suzен .sidebar-logo,
+body.sidebar-suzен .sidebar-user-info,
+body.sidebar-suzен .sidebar-guest span,
+body.sidebar-suzен .sidebar-guest a,
+body.sidebar-suzен .sidebar-link span,
+body.sidebar-suzен .sidebar-footer span { display:none; }
+body.sidebar-suzен .sidebar-brand { justify-content:center; padding-left:0; padding-right:0; }
+body.sidebar-suzен .sidebar-collapse { transform:rotate(180deg); }
+body.sidebar-suzен .sidebar-user { justify-content:center; }
+body.sidebar-suzен .sidebar-profile { justify-content:center; }
+body.sidebar-suzен .sidebar-guest { align-items:center; }
+body.sidebar-suzен .sidebar-link { justify-content:center; padding:0; }
+body.sidebar-suzен .sidebar-footer { justify-content:center; padding-left:0; padding-right:0; }
+body > .zaglavlje { width:100%; }
+body .leva-traka { display:none; }
+body .glavni-raspored { gap:0; }
+body .glavni-raspored > .desni-sadrzaj { width:100%; }
+@media (max-width: 760px) {
+    body, body.sidebar-suzен { padding-left:0; }
+    .mojoglas-sidebar { transform:translateX(-100%); width:270px; }
+    body.sidebar-mobile-open .mojoglas-sidebar { transform:translateX(0); }
+    .sidebar-overlay { display:block; position:fixed; inset:0; z-index:1190; background:rgba(15,25,40,.38); opacity:0; pointer-events:none; transition:opacity .2s; }
+    body.sidebar-mobile-open .sidebar-overlay { opacity:1; pointer-events:auto; }
+    .sidebar-collapse { display:none; }
+    body.sidebar-suzен .sidebar-logo,
+    body.sidebar-suzен .sidebar-user-info,
+    body.sidebar-suzен .sidebar-guest span,
+    body.sidebar-suzен .sidebar-guest a,
+    body.sidebar-suzен .sidebar-link span,
+    body.sidebar-suzен .sidebar-footer span { display:initial; }
+    body.sidebar-suzен .mojoglas-sidebar { width:270px; padding:18px 13px; }
+    body.sidebar-suzен .sidebar-link { justify-content:flex-start; padding:0 13px; }
+    body.sidebar-suzен .sidebar-user { justify-content:flex-start; }
+}

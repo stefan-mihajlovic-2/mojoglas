@@ -1,5 +1,4 @@
 import { createClient } from '@libsql/client/web';
-import crypto from 'crypto';
 
 function db(req) {
     return createClient({
@@ -8,8 +7,12 @@ function db(req) {
     });
 }
 
-function hashLozinka(lozinka) {
-    return crypto.createHash('sha256').update(lozinka).digest('hex');
+async function hashLozinka(lozinka) {
+    const podaci = new TextEncoder().encode(lozinka);
+    const hash = await crypto.subtle.digest('SHA-256', podaci);
+    return Array.from(new Uint8Array(hash))
+        .map(bajt => bajt.toString(16).padStart(2, '0'))
+        .join('');
 }
 
 export default async function handler(req, res) {
@@ -60,7 +63,7 @@ export default async function handler(req, res) {
                 if (nova_lozinka && nova_lozinka.trim() !== '') {
                     await db(req).execute({
                         sql: 'UPDATE korisnici SET ime = ?, prezime = ?, telefon = ?, mesto = ?, slika_url = ?, lozinka = ? WHERE id = ?',
-                        args: [ime.trim(), prezime.trim(), telefon.trim(), mesto.trim(), slika_url.trim(), hashLozinka(nova_lozinka), Number(id)]
+                        args: [ime.trim(), prezime.trim(), telefon.trim(), mesto.trim(), slika_url.trim(), await hashLozinka(nova_lozinka), Number(id)]
                     });
                 } else {
                     await db(req).execute({

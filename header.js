@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // DUGME ZA POSTAVLJANJE OGLASA JE U SIDEBARU
         // ======================================
 
-        header.querySelectorAll('.dugme-postavi').forEach(element => element.remove());
+        header.querySelectorAll('.dugme-postavi, .postavi-oglas, .header-postavi, a[href*="/novi-oglas"]').forEach(element => element.remove());
 
         if (!korisnik) {
             const gost = document.createElement('div');

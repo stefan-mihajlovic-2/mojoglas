@@ -1,6 +1,4 @@
 import { createClient } from '@libsql/client/web';
-import crypto from 'crypto';
-
 function db(req) {
     return createClient({
         url: req.env.TURSO_DATABASE_URL,
@@ -8,8 +6,12 @@ function db(req) {
     });
 }
 
-function hashLozinka(lozinka) {
-    return crypto.createHash('sha256').update(lozinka).digest('hex');
+async function hashLozinka(lozinka) {
+    const podaci = new TextEncoder().encode(lozinka);
+    const hash = await crypto.subtle.digest('SHA-256', podaci);
+    return Array.from(new Uint8Array(hash))
+        .map(bajt => bajt.toString(16).padStart(2, '0'))
+        .join('');
 }
 
 export default async function handler(req, res) {
@@ -40,7 +42,7 @@ export default async function handler(req, res) {
                     username.trim(),
                     ime.trim(),
                     prezime.trim(),
-                    hashLozinka(lozinka),
+                    await hashLozinka(lozinka),
                     telefon ? telefon.trim() : '',
                     mesto ? mesto.trim() : ''
                 ]
@@ -65,7 +67,7 @@ export default async function handler(req, res) {
 
             const rezultat = await db(req).execute({
                 sql: 'SELECT id, username, ime, prezime, slika_url FROM korisnici WHERE username = ? AND lozinka = ?',
-                args: [username.trim(), hashLozinka(lozinka)]
+                args: [username.trim(), await hashLozinka(lozinka)]
             });
 
             if (rezultat.rows.length === 0) {

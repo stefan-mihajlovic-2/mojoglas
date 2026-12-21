@@ -1,10 +1,12 @@
 
-import { createClient } from '@libsql/client';
+import { createClient } from '@libsql/client/web';
 
-const db = createClient({
-    url: process.env.TURSO_DATABASE_URL,
-    authToken: process.env.TURSO_AUTH_TOKEN
-});
+function db(req) {
+    return createClient({
+        url: req.env.TURSO_DATABASE_URL,
+        authToken: req.env.TURSO_AUTH_TOKEN
+    });
+}
 
 export default async function handler(req, res) {
 
@@ -35,7 +37,7 @@ export default async function handler(req, res) {
                     });
                 }
 
-                const rezultat = await db.execute({
+                const rezultat = await db(req).execute({
                     sql: `
                         SELECT *
                         FROM oglasi
@@ -71,7 +73,7 @@ export default async function handler(req, res) {
                     });
                 }
 
-                const oglasRez = await db.execute({
+                const oglasRez = await db(req).execute({
                     sql: `
                         SELECT o.*,
                                k.ime,
@@ -140,7 +142,7 @@ export default async function handler(req, res) {
                 sql += ' ORDER BY id DESC';
             }
 
-            const rezultat = await db.execute({ sql, args });
+            const rezultat = await db(req).execute({ sql, args });
 
             return res.status(200).json({
                 oglasi: rezultat.rows
@@ -227,7 +229,7 @@ export default async function handler(req, res) {
                         });
                     }
 
-                    const rezultat = await db.execute({
+                    const rezultat = await db(req).execute({
                         sql: `
                             UPDATE oglasi
                             SET
@@ -256,7 +258,7 @@ export default async function handler(req, res) {
 
                     if (Number(rezultat.rowsAffected) === 0) {
 
-                        const provera = await db.execute({
+                        const provera = await db(req).execute({
                             sql: `
                                 SELECT id
                                 FROM oglasi
@@ -285,7 +287,7 @@ export default async function handler(req, res) {
 
                 if (akcija === 'parkiraj') {
 
-                    const rezultat = await db.execute({
+                    const rezultat = await db(req).execute({
                         sql: `
                             UPDATE oglasi
                             SET status = 'parkiran'
@@ -312,7 +314,7 @@ export default async function handler(req, res) {
 
                 if (akcija === 'aktiviraj') {
 
-                    const rezultat = await db.execute({
+                    const rezultat = await db(req).execute({
                         sql: `
                             UPDATE oglasi
                             SET status = 'aktivan'
@@ -339,7 +341,7 @@ export default async function handler(req, res) {
 
                 if (akcija === 'obrisi') {
 
-                    const rezultat = await db.execute({
+                    const rezultat = await db(req).execute({
                         sql: `
                             DELETE FROM oglasi
                             WHERE id = ? AND korisnik_id = ?
@@ -373,7 +375,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            const rezultat = await db.execute({
+            const rezultat = await db(req).execute({
                 sql: `
                     INSERT INTO oglasi
                     (

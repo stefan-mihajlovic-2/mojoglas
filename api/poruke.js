@@ -1,10 +1,12 @@
 
-import { createClient } from '@libsql/client';
+import { createClient } from '@libsql/client/web';
 
-const db = createClient({
-    url: process.env.TURSO_DATABASE_URL,
-    authToken: process.env.TURSO_AUTH_TOKEN
-});
+function db(req) {
+    return createClient({
+        url: req.env.TURSO_DATABASE_URL,
+        authToken: req.env.TURSO_AUTH_TOKEN
+    });
+}
 
 export default async function handler(req, res) {
 
@@ -31,7 +33,7 @@ export default async function handler(req, res) {
 
             // NEPROCITANE PORUKE
             if (akcija === 'neprocitano') {
-                const rezultat = await db.execute({
+                const rezultat = await db(req).execute({
                     sql: `SELECT COUNT(*) AS broj
                           FROM poruke
                           WHERE primalac_id = ? AND procitano = 0`,
@@ -51,7 +53,7 @@ export default async function handler(req, res) {
                 const oglasId = Number(oglas_id);
                 const drugiId = Number(sagovornik_id);
 
-                await db.execute({
+                await db(req).execute({
                     sql: `UPDATE poruke
                           SET procitano = 1
                           WHERE oglas_id = ?
@@ -69,7 +71,7 @@ export default async function handler(req, res) {
                     blokOnMene
                 ] = await Promise.all([
 
-                    db.execute({
+                    db(req).execute({
                         sql: `SELECT id, posiljalac_id, primalac_id,
                                      tekst, poslato_u
                               FROM poruke
@@ -83,26 +85,26 @@ export default async function handler(req, res) {
                         args: [oglasId, mojId, drugiId, drugiId, mojId]
                     }),
 
-                    db.execute({
+                    db(req).execute({
                         sql: `SELECT id, naslov, cena, valuta, mesto, slika_url
                               FROM oglasi WHERE id = ?`,
                         args: [oglasId]
                     }),
 
-                    db.execute({
+                    db(req).execute({
                         sql: `SELECT id, ime, prezime, username,
                                      slika_url, kreiran_u
                               FROM korisnici WHERE id = ?`,
                         args: [drugiId]
                     }),
 
-                    db.execute({
+                    db(req).execute({
                         sql: `SELECT id FROM blokirani_korisnici
                               WHERE blokirao_id = ? AND blokirani_id = ?`,
                         args: [mojId, drugiId]
                     }),
 
-                    db.execute({
+                    db(req).execute({
                         sql: `SELECT id FROM blokirani_korisnici
                               WHERE blokirao_id = ? AND blokirani_id = ?`,
                         args: [drugiId, mojId]
@@ -122,7 +124,7 @@ export default async function handler(req, res) {
             // LISTA RAZGOVORA
             // ==================================
 
-            const razgovoriRez = await db.execute({
+            const razgovoriRez = await db(req).execute({
                 sql: `SELECT
                         p.id,
                         p.oglas_id,
@@ -235,7 +237,7 @@ export default async function handler(req, res) {
             if (akcija === 'blokiraj') {
                 const { blokirao_id, blokirani_id } = req.body;
 
-                await db.execute({
+                await db(req).execute({
                     sql: `INSERT OR IGNORE INTO blokirani_korisnici
                           (blokirao_id, blokirani_id)
                           VALUES (?, ?)`,
@@ -249,7 +251,7 @@ export default async function handler(req, res) {
             if (akcija === 'odblokiraj') {
                 const { blokirao_id, blokirani_id } = req.body;
 
-                await db.execute({
+                await db(req).execute({
                     sql: `DELETE FROM blokirani_korisnici
                           WHERE blokirao_id = ? AND blokirani_id = ?`,
                     args: [Number(blokirao_id), Number(blokirani_id)]
@@ -278,7 +280,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            const blokProvera = await db.execute({
+            const blokProvera = await db(req).execute({
                 sql: `SELECT id FROM blokirani_korisnici
                       WHERE
                       (blokirao_id = ? AND blokirani_id = ?)
@@ -298,7 +300,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            const rezultat = await db.execute({
+            const rezultat = await db(req).execute({
                 sql: `INSERT INTO poruke
                       (oglas_id, posiljalac_id, primalac_id, tekst)
                       VALUES (?, ?, ?, ?)`,
@@ -338,7 +340,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            const rezultat = await db.execute({
+            const rezultat = await db(req).execute({
                 sql: `DELETE FROM poruke
                       WHERE id = ? AND posiljalac_id = ?`,
                 args: [

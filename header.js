@@ -196,39 +196,23 @@ document.addEventListener('DOMContentLoaded', () => {
         ).forEach(element => element.remove());
 
         // ======================================
-        // AKO JE KORISNIK ULOGOVAN
+        // HEADER: SAMO PRIJAVA / REGISTRACIJA
+        // DUGME ZA POSTAVLJANJE OGLASA JE U SIDEBARU
         // ======================================
 
-        if (korisnik) {
+        header.querySelectorAll('.dugme-postavi').forEach(element => element.remove());
 
-            const postavi = document.createElement('a');
-
-            postavi.href = '/novi-oglas/';
-            postavi.className = 'dugme-postavi';
-            postavi.textContent = '+ Поставите оглас';
-
-            akcije.appendChild(postavi);
-
-        } else {
-
-            // ==================================
-            // AKO KORISNIK NIJE ULOGOVAN
-            // ==================================
-
+        if (!korisnik) {
             const gost = document.createElement('div');
-
             gost.className = 'header-gost';
-
             gost.innerHTML = `
                 <a href="/prijava/" class="header-link-prijava">
                     Пријава
                 </a>
-
                 <a href="/registracija/" class="header-dugme-registracija">
                     Регистрација
                 </a>
             `;
-
             akcije.appendChild(gost);
         }
 

@@ -1,10 +1,12 @@
 
-import { createClient } from '@libsql/client';
+import { createClient } from '@libsql/client/web';
 
-const db = createClient({
-    url: process.env.TURSO_DATABASE_URL,
-    authToken: process.env.TURSO_AUTH_TOKEN
-});
+function db(req) {
+    return createClient({
+        url: req.env.TURSO_DATABASE_URL,
+        authToken: req.env.TURSO_AUTH_TOKEN
+    });
+}
 
 export default async function handler(req, res) {
     try {
@@ -21,7 +23,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            const rezultat = await db.execute({
+            const rezultat = await db(req).execute({
                 sql: `
                     SELECT
                         s.oglas_id,
@@ -92,7 +94,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            const provera = await db.execute({
+            const provera = await db(req).execute({
                 sql: `
                     SELECT id
                     FROM oglasi
@@ -108,7 +110,7 @@ export default async function handler(req, res) {
             }
 
             if (akcija === 'sacuvaj') {
-                await db.execute({
+                await db(req).execute({
                     sql: `
                         INSERT OR IGNORE INTO sacuvani_oglasi
                         (korisnik_id, oglas_id)
@@ -123,7 +125,7 @@ export default async function handler(req, res) {
                 });
             }
 
-            await db.execute({
+            await db(req).execute({
                 sql: `
                     DELETE FROM sacuvani_oglasi
                     WHERE korisnik_id = ? AND oglas_id = ?

@@ -2449,3 +2449,8 @@ a {
     color: inherit;
     text-decoration: none;
 }
+
+/* Sakrij automatski Netlify bedž */
+#nl-badge-frame {
+    display: none !important;
+}

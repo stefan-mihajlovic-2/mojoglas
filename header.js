@@ -145,6 +145,13 @@
                 menu.appendChild(search);
             }
 
+            const dropdownToggle = document.createElement("button");
+            dropdownToggle.type = "button";
+            dropdownToggle.className = "header-dropdown-toggle";
+            dropdownToggle.setAttribute("aria-label", "Otvori opcije zaglavlja");
+            dropdownToggle.setAttribute("aria-expanded", "false");
+            dropdownToggle.innerHTML = '<i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>Opcije</span>';
+
             const toggle = document.createElement("button");
             toggle.type = "button";
             toggle.className = "header-hamburger";
@@ -152,11 +159,18 @@
             toggle.setAttribute("aria-expanded", "false");
             toggle.innerHTML = "<span></span><span></span><span></span>";
 
+            header.appendChild(dropdownToggle);
             header.appendChild(toggle);
             header.appendChild(menu);
 
-            // Tri crte otvaraju ISKLJUČIVO bočni meni.
-            // Akcioni/search dropdown ostaje odvojen i ne otvara se ovim dugmetom.
+            dropdownToggle.addEventListener("click", event => {
+                event.stopPropagation();
+                const opened = menu.classList.toggle("otvoren");
+                dropdownToggle.classList.toggle("aktivan", opened);
+                dropdownToggle.setAttribute("aria-expanded", String(opened));
+            });
+
+            // Tri crte otvaraju isključivo bočni meni. Posebno dugme otvara ovaj dropdown.
             toggle.addEventListener("click", event => {
                 event.stopPropagation();
                 const opened = document.body.classList.toggle("sidebar-mobile-open");
@@ -168,6 +182,9 @@
                 toggle.classList.remove("aktivan");
                 toggle.setAttribute("aria-expanded", "false");
                 document.body.classList.remove("sidebar-mobile-open");
+                menu.classList.remove("otvoren");
+                dropdownToggle.classList.remove("aktivan");
+                dropdownToggle.setAttribute("aria-expanded", "false");
             };
 
             document.addEventListener("click", event => {

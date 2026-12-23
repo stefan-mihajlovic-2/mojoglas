@@ -468,7 +468,7 @@ function pokreniGlobalnaObavestenjaPoruka() {
         try {
             const res = await fetch(
                 `/api/poruke?korisnik_id=${encodeURIComponent(korisnik.id)}&akcija=neprocitano`,
-                { cache: 'no-store' }
+                { cache: 'no-store', headers: { 'X-Loader-Silent': '1' } }
             );
 
             if (!res.ok) return;

@@ -868,7 +868,7 @@
     async function osveziPorukeSamo(oglasId, sagovornikId) {
         try {
             const res = await fetch(
-                `/api/poruke?korisnik_id=${encodeURIComponent(mojKorisnik.id)}&oglas_id=${encodeURIComponent(oglasId)}&sagovornik_id=${encodeURIComponent(sagovornikId)}`
+                `/api/poruke?korisnik_id=${encodeURIComponent(mojKorisnik.id)}&oglas_id=${encodeURIComponent(oglasId)}&sagovornik_id=${encodeURIComponent(sagovornikId)}`,
                 { headers: { 'X-Loader-Silent': '1' } }
             );
 

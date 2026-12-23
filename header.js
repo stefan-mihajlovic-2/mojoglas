@@ -182,10 +182,93 @@
         });
     };
 
+
+    const setupCookieConsent = () => {
+        const STORAGE_KEY = "mojoglas_cookie_consent_v1";
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch {}
+
+        const panel = document.createElement("section");
+        panel.className = "cookie-consent";
+        panel.id = "mojoglas-cookie-consent";
+        panel.setAttribute("aria-label", "Podešavanja kolačića");
+        panel.innerHTML = `
+            <div class="cookie-consent-main">
+                <div class="cookie-consent-copy">
+                    <div class="cookie-consent-heading"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><strong>Vaša privatnost nam je važna</strong></div>
+                    <p>МојОглас користи неопходне колачиће за правилан рад сајта. Уз вашу сагласност možemo koristiti i opcionalne kolačiće za pamćenje podešavanja i analizu posećenosti.</p>
+                    <a class="cookie-consent-details" href="/politika-privatnosti/">Saznajte više o privatnosti</a>
+                </div>
+                <div class="cookie-consent-actions">
+                    <button type="button" class="cookie-btn cookie-btn-accept" data-cookie-action="accept">Prihvati sve</button>
+                    <button type="button" class="cookie-btn cookie-btn-reject" data-cookie-action="reject">Odbij opcionalne</button>
+                    <button type="button" class="cookie-btn cookie-btn-settings" data-cookie-action="settings" aria-expanded="false">Podešavanja</button>
+                </div>
+            </div>
+            <div class="cookie-settings" hidden>
+                <div class="cookie-setting-row"><div><strong>Neophodni kolačići</strong><span>Potrebni su za osnovne funkcije sajta i ne mogu se isključiti.</span></div><input type="checkbox" checked disabled aria-label="Neophodni kolačići su uvek uključeni"></div>
+                <label class="cookie-setting-row"><div><strong>Funkcionalni kolačići</strong><span>Pamte dodatna podešavanja i izbore.</span></div><input type="checkbox" data-cookie-category="functional"></label>
+                <label class="cookie-setting-row"><div><strong>Analitički kolačići</strong><span>Pomažu da razumemo kako se sajt koristi.</span></div><input type="checkbox" data-cookie-category="analytics"></label>
+                <div class="cookie-settings-actions"><button type="button" class="cookie-btn cookie-btn-accept" data-cookie-action="save">Sačuvaj izbor</button></div>
+            </div>`;
+        document.body.appendChild(panel);
+
+        const settingsButton = document.createElement("button");
+        settingsButton.type = "button";
+        settingsButton.className = "cookie-preferences-trigger";
+        settingsButton.innerHTML = '<i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><span>Podešavanja kolačića</span>';
+        settingsButton.setAttribute("aria-label", "Promeni podešavanja kolačića");
+        document.body.appendChild(settingsButton);
+
+        const settings = panel.querySelector(".cookie-settings");
+        const settingsToggle = panel.querySelector('[data-cookie-action="settings"]');
+        const functional = panel.querySelector('[data-cookie-category="functional"]');
+        const analytics = panel.querySelector('[data-cookie-category="analytics"]');
+
+        const showPanel = () => { panel.classList.add("visible"); settingsButton.classList.remove("visible"); };
+        const hidePanel = () => { panel.classList.remove("visible"); settingsButton.classList.add("visible"); };
+        const setSettingsOpen = open => {
+            settings.hidden = !open;
+            settingsToggle.setAttribute("aria-expanded", String(open));
+            settingsToggle.textContent = open ? "Zatvori podešavanja" : "Podešavanja";
+        };
+        const save = preferences => {
+            const record = { necessary: true, functional: !!preferences.functional, analytics: !!preferences.analytics, savedAt: new Date().toISOString() };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); } catch {}
+            hidePanel();
+        };
+
+        if (saved && saved.necessary === true) {
+            functional.checked = !!saved.functional;
+            analytics.checked = !!saved.analytics;
+            hidePanel();
+        } else {
+            showPanel();
+        }
+
+        panel.addEventListener("click", event => {
+            const action = event.target.closest("[data-cookie-action]")?.dataset.cookieAction;
+            if (!action) return;
+            if (action === "accept") save({ functional: true, analytics: true });
+            if (action === "reject") save({ functional: false, analytics: false });
+            if (action === "settings") setSettingsOpen(settings.hidden);
+            if (action === "save") save({ functional: functional.checked, analytics: analytics.checked });
+        });
+        settingsButton.addEventListener("click", () => {
+            if (saved) {
+                functional.checked = !!saved.functional;
+                analytics.checked = !!saved.analytics;
+            }
+            setSettingsOpen(true);
+            showPanel();
+        });
+    };
+
     const init = () => {
         addFontAwesome();
         renderSidebar();
         setupHeader();
+        setupCookieConsent();
     };
 
     if (document.readyState === "loading") {

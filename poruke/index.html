@@ -210,7 +210,7 @@
     }
 
     if (!mojKorisnik || !mojKorisnik.id) {
-        window.location.href = '/login/';
+        window.location.replace('/prijava/');
     }
 
     const params = new URLSearchParams(window.location.search);

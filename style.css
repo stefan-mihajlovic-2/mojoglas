@@ -3068,9 +3068,16 @@ body.sidebar-suzен .sidebar-brand {
 
 
 
-/* Tooltip sa brojem aktivnih oglasa za kategorije na početnoj strani */
+/* Tooltip sa brojem aktivnih oglasa - iznad kategorije i izvan kartice */
+.popularno-sekcija {
+    overflow: visible;
+    position: relative;
+    z-index: 5;
+}
+
 .kategorije-red {
     overflow: visible;
+    position: relative;
 }
 
 .kat-stavka {
@@ -3080,10 +3087,11 @@ body.sidebar-suzен .sidebar-brand {
 .kat-stavka::after {
     content: attr(data-tooltip);
     position: absolute;
-    top: calc(100% + 7px);
+    top: auto;
+    bottom: calc(100% + 10px);
     left: 50%;
-    transform: translate(-50%, -4px);
-    z-index: 20;
+    transform: translate(-50%, 4px);
+    z-index: 100;
     padding: 7px 10px;
     border-radius: 6px;
     background: #202b3c;

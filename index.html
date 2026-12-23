@@ -75,7 +75,8 @@
         <main class="desni-sadrzaj">
             <section class="popularno-sekcija">
                 <h2>Категорије</h2>
-                <div class="kategorije-red" id="lista-kategorija">\n                    <!-- Broj oglasa se prikazuje kao tooltip na svakoj kategoriji. -->
+                <div class="kategorije-red" id="lista-kategorija">
+                    <!-- Broj oglasa se prikazuje u prilagođenom tooltip-u svake kategorije. -->
     <a href="/?kategorija=racunari" class="kat-stavka">
         <div class="kat-krug">
             <img src="https://cdn-icons-png.flaticon.com/512/4703/4703650.png" alt="Рачунари" class="kat-ikona">
@@ -151,9 +152,10 @@
                     const naziv = (stavka.querySelector('span')?.textContent || 'Категорија').trim();
                     const opis = broj === 1 ? '1 активан оглас' :
                         (broj >= 2 && broj <= 4 ? broj + ' активна огласа' : broj + ' активних огласа');
-                    stavka.title = naziv + ': ' + opis;
+                    stavka.dataset.tooltip = naziv + ': ' + opis;
+                    stavka.removeAttribute('title');
                     const ikona = stavka.querySelector('.kat-ikona');
-                    if (ikona) ikona.title = naziv + ': ' + opis;
+                    if (ikona) ikona.removeAttribute('title');
                     stavka.setAttribute('aria-label', naziv + ', ' + opis);
                 });
             } catch (greska) {

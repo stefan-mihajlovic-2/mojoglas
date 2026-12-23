@@ -3,10 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Претрага и категорије - Оглас на клик</title>
+    <meta name="description" content="Прегледајте бесплатне огласе у Србији. Филтрирајте огласе по категорији и пронађите производе који вас занимају.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#ffffff">
+    <meta property="og:site_name" content="Оглас на клик">
+    <meta property="og:locale" content="sr_RS">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Бесплатни огласи | Оглас на клик">
+    <meta property="og:description" content="Прегледајте бесплатне огласе и понуде у Србији.">
+    <title>Бесплатни огласи | Оглас на клик</title>
   <link rel="icon" type="image/png" href="../favikon.jpg">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/loading.css">
+    <script>
+    (function () {
+        const kategorije = {
+            racunari: ["Рачунари", "Бесплатни огласи за рачунаре и рачунарску опрему."],
+            telefoni: ["Телефони", "Бесплатни огласи за мобилне телефоне и додатну опрему."],
+            kuca: ["Кућа и двориште", "Огласи за кућу, двориште и опремање дома."],
+            odeca: ["Одећа и обућа", "Огласи за одећу, обућу и модне додатке."],
+            sport: ["Спорт и бицикли", "Огласи за спортску опрему, рекреацију и бицикле."],
+            vozila: ["Возила и делови", "Огласи за возила, опрему и резервне делове."],
+            ostalo: ["Остало", "Остали бесплатни огласи у Србији."]
+        };
+        const params = new URLSearchParams(location.search);
+        const kategorija = params.get("kategorija");
+        const pretraga = params.has("pretraga") || params.has("korisnik");
+        const izabrana = kategorija && kategorije[kategorija];
+        const title = izabrana ? kategorije[kategorija][0] + " - Бесплатни огласи | Оглас на клик" : "Бесплатни огласи | Оглас на клик";
+        const opis = izabrana ? kategorije[kategorija][1] : "Прегледајте бесплатне огласе у Србији. Филтрирајте огласе по категорији и пронађите производе који вас занимају.";
+        document.title = title;
+        const metaOpis = document.querySelector('meta[name="description"]');
+        if (metaOpis) metaOpis.content = opis;
+        const robots = document.querySelector('meta[name="robots"]');
+        if (robots && (pretraga || (kategorija && kategorija !== "sve" && !izabrana))) robots.content = "noindex, follow";
+        const canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        canonical.href = "https://www.oglasnaklik.iz.rs/oglasi/" + (izabrana ? "?kategorija=" + encodeURIComponent(kategorija) : "");
+        document.head.appendChild(canonical);
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        const ogDescription = document.querySelector('meta[property="og:description"]');
+        if (ogTitle) ogTitle.content = title;
+        if (ogDescription) ogDescription.content = opis;
+    })();
+    </script>
     <script src="/loading.js" defer></script>
 </head>
 <body>

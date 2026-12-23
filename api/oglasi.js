@@ -102,6 +102,27 @@ export default async function handler(req, res) {
             }
 
             // ==================================
+            // BROJ AKTIVNIH OGLASA PO KATEGORIJAMA
+            // ==================================
+
+            if (req.query.brojaci === '1') {
+                const rezultat = await db(req).execute({
+                    sql: `SELECT kategorija, COUNT(*) AS broj
+                          FROM oglasi
+                          WHERE status = ?
+                          GROUP BY kategorija`,
+                    args: ['aktivan']
+                });
+
+                const brojevi = {};
+                for (const red of rezultat.rows) {
+                    brojevi[String(red.kategorija || '').toLowerCase()] = Number(red.broj || 0);
+                }
+
+                return res.status(200).json({ brojevi });
+            }
+
+            // ==================================
             // JAVNI AKTIVNI OGLASI
             // ==================================
 

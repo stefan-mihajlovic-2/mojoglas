@@ -760,6 +760,12 @@
                 } catch {}
             }
 
+            // Slike oglasa se u bazi čuvaju kao data:image/jpeg;base64,...,
+            // dok prilozi u porukama koriste Cloudinary HTTPS URL-ove.
+            if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(tekst)) {
+                return tekst;
+            }
+
             const url = bezbedanUrl(tekst, '');
             return url && (url.startsWith('/') || url.startsWith('https://') || url.startsWith('http://'))
                 ? url
@@ -802,7 +808,7 @@
                     (r.neprocitano ? ' neprocitano' : '');
 
                 stavka.innerHTML = `
-                    <img src="${escapeHtml(izvuciPrvuSliku(r.oglas_slika))}" alt="Оглас" class="razgovor-slika">
+                    <img src="${escapeHtml(izvuciPrvuSliku(r.oglas_slika))}" alt="Оглас" class="razgovor-slika" onerror="this.onerror=null;this.src='/favicon.png'">
                     <div class="razgovor-tekstovi">
                         <div class="razgovor-ime">${escapeHtml(r.sagovornik_ime)}</div>
                         <div class="razgovor-oglas">${escapeHtml(r.oglas_naslov)}</div>

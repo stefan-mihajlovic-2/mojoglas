@@ -3119,3 +3119,30 @@ body.sidebar-suzен .sidebar-brand {
         display: none;
     }
 }
+
+
+/* Mobilni raspored: logo u zaglavlju, bez duplog logotipa u bočnom meniju.
+   Hamburger služi samo za otvaranje sidebara; akcioni dropdown se ne otvara njime. */
+@media (max-width: 760px) {
+    .zaglavlje .logo-grupa {
+        display: flex !important;
+        order: 1;
+        align-items: center;
+    }
+    .zaglavlje .logo-grupa .naziv-sajta,
+    .zaglavlje .naziv-sajta {
+        display: block !important;
+    }
+    .mojoglas-sidebar .sidebar-brand .sidebar-logo,
+    .mojoglas-sidebar .sidebar-collapse {
+        display: none !important;
+    }
+    .mojoglas-sidebar .sidebar-brand {
+        min-height: 12px;
+        padding: 0;
+        margin: 0;
+    }
+    .header-dropdown {
+        display: none !important;
+    }
+}

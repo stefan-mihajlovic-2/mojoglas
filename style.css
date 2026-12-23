@@ -2794,3 +2794,89 @@ body.sidebar-suzен .sidebar-auth-actions .sidebar-register span {
         justify-content: center;
     }
 }
+
+
+/* MojOglas — kompaktnija forma za poruke na telefonima */
+@media (max-width: 600px) {
+    .cet-unos-traka {
+        display: grid;
+        grid-template-columns: 38px 38px 38px minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 10px calc(9px + env(safe-area-inset-bottom, 0px));
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .cet-unos-traka > #dugme-smajli {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .cet-unos-traka > #dugme-otvori-adresu {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .cet-unos-traka > #cet-prilog-btn {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    .cet-unos-traka > #cet-tekst-input {
+        grid-column: 1 / 5;
+        grid-row: 1;
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        max-height: 112px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        padding: 10px 12px;
+        line-height: 1.35;
+        font-size: 16px;
+    }
+
+    .cet-unos-traka > .dugme-posalji-cet {
+        grid-column: 5;
+        grid-row: 1;
+        min-height: 42px;
+        padding: 0 13px;
+        white-space: nowrap;
+        border-radius: 12px;
+        font-size: 13px;
+    }
+
+    .cet-unos-traka > .cet-alat-btn {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        padding: 7px;
+        justify-self: center;
+    }
+
+    .cet-unos-traka > .cet-alat-btn svg {
+        width: 19px;
+        height: 19px;
+    }
+}
+
+@media (max-width: 360px) {
+    .cet-unos-traka {
+        grid-template-columns: 34px 34px 34px minmax(0, 1fr) auto;
+        gap: 5px;
+        padding-left: 7px;
+        padding-right: 7px;
+    }
+
+    .cet-unos-traka > .cet-alat-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+    }
+
+    .cet-unos-traka > .dugme-posalji-cet {
+        padding: 0 10px;
+    }
+}

@@ -1,11 +1,16 @@
 
 import { createClient } from '@libsql/client/web';
 
+const dbClients = new WeakMap();
+
 function db(req) {
-    return createClient({
-        url: req.env.TURSO_DATABASE_URL,
-        authToken: req.env.TURSO_AUTH_TOKEN
-    });
+    if (!dbClients.has(req)) {
+        dbClients.set(req, createClient({
+            url: req.env.TURSO_DATABASE_URL,
+            authToken: req.env.TURSO_AUTH_TOKEN
+        }));
+    }
+    return dbClients.get(req);
 }
 
 
@@ -19,13 +24,6 @@ async function cloudinaryPotpis(params, secret) {
 }
 
 export default async function handler(req, res) {
-    // Dodajemo kolonu za priloge ako je postojeća Turso tabela još nema.
-    try {
-        await db(req).execute("ALTER TABLE poruke ADD COLUMN prilozi TEXT NOT NULL DEFAULT '[]'");
-    } catch (err) {
-        if (!/duplicate column name/i.test(String(err.message || err))) throw err;
-    }
-
     // ==========================================
     // GET - PORUKE
     // ==========================================

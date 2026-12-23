@@ -47,6 +47,7 @@
         }
     </style>
     <script src="/loading.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 </head>
 <body>
 
@@ -121,10 +122,7 @@
                     <div id="pregled-slika" class="pregled-slika-mreza"></div>
                 </div>
 
-                <div class="plutajuce-polje">
-                    <textarea id="oglas-opis" rows="6" placeholder=" " required></textarea>
-                    <label for="oglas-opis">Детаљан опис предмета</label>
-                </div>
+                <section class="opis-editor" data-opis-editor><div class="opis-editor-zaglavlje"><strong>Опис огласа</strong><span>Форматирајте текст као у Word-у</span></div><div class="opis-editor-alatke" role="toolbar" aria-label="Форматирање описа"><button type="button" data-command="bold"><b>B</b></button><button type="button" data-command="italic"><i>I</i></button><button type="button" data-command="underline"><u>U</u></button><span class="opis-editor-razmak"></span><button type="button" data-command="insertUnorderedList">• Листа</button><button type="button" data-command="insertOrderedList">1. Листа</button><button type="button" data-command="justifyLeft">≡</button><button type="button" data-command="justifyCenter">☰</button><button type="button" data-link>Линк</button><button type="button" data-media>+ Слика / видео</button></div><div id="oglas-opis" class="opis-editor-polje" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Опишите предмет, стање, карактеристике..."></div><input type="file" accept="image/*,video/*" multiple class="skriveno" data-media-input><div class="opis-editor-podnozje"><span>Слике и видео-снимци до 50 MB по фајлу.</span><span class="opis-editor-status" aria-live="polite"></span></div></section>
 
                 <button type="submit" class="dugme-postavi dugme-objavi-veliko" id="objavi-dugme">Објави оглас</button>
             </form>
@@ -383,7 +381,7 @@
                 valuta: document.getElementById('oglas-valuta').value,
                 mesto: document.getElementById('oglas-mesto').value.trim(),
                 slika_url: izabraneSlike.length > 0 ? JSON.stringify(izabraneSlike) : '',
-                opis: document.getElementById('oglas-opis').value.trim()
+                opis: window.getOglasOpisHtml()
             };
 
             try {
@@ -413,5 +411,6 @@
     </script>
     <script src="../loading.js"></script>
     <script src="../header.js"></script>
+<script src="/opis-editor.js"></script>
 </body>
 </html>

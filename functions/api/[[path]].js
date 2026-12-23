@@ -14,6 +14,16 @@ const handlers = {
 
 export async function onRequest(context) {
   const { request, env } = context;
+  // Cloudflare Pages prosleđuje promenljive kroz context.env,
+  // dok Wasmer Edge za JavaScript aplikacije koristi process.env.
+  const runtimeEnv = env ?? (typeof process !== "undefined" ? process.env : {});
+
+  if (!runtimeEnv?.TURSO_DATABASE_URL || !runtimeEnv?.TURSO_AUTH_TOKEN) {
+    return Response.json(
+      { greska: "Nedostaju TURSO_DATABASE_URL ili TURSO_AUTH_TOKEN u podešavanjima servera." },
+      { status: 500 }
+    );
+  }
   const url = new URL(request.url);
   const parts = url.pathname.split("/").filter(Boolean);
   const handler = handlers[parts[1]];
@@ -38,7 +48,7 @@ export async function onRequest(context) {
     method: request.method,
     query: Object.fromEntries(url.searchParams.entries()),
     body,
-    env,
+    env: runtimeEnv,
   };
 
   let statusCode = 200;

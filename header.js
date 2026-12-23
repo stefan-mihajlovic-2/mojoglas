@@ -64,7 +64,7 @@
 
         sidebar.innerHTML = `
             <div class="sidebar-brand">
-                <a href="/" class="sidebar-logo">Мој<span>Оглас</span></a>
+                <a href="/" class="sidebar-logo">Оглас <span>на клик</span></a>
                 <button type="button" class="sidebar-collapse" aria-label="Скупи мени" title="Скупи мени"><i class="fa-solid fa-angles-left"></i></button>
             </div>
             ${user ? `<div class="sidebar-user">${profile}</div>` : ""}
@@ -72,7 +72,7 @@
                 ${publicLinks}
                 ${accountLinks}
             </nav>
-            <div class="sidebar-footer"><i class="fa-solid fa-shield-halved"></i><span>МојОглас</span></div>
+            <div class="sidebar-footer"><i class="fa-solid fa-shield-halved"></i><span>Оглас на клик</span></div>
         `;
 
         document.body.appendChild(sidebar);
@@ -213,7 +213,7 @@
             <div class="cookie-consent-main">
                 <div class="cookie-consent-copy">
                     <div class="cookie-consent-heading"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><strong>Vaša privatnost nam je važna</strong></div>
-                    <p>МојОглас користи неопходне колачиће за правилан рад сајта. Уз вашу сагласност можемо користити и опционалне колачиће за памћење подешавања и анализу посећености.</p>
+                    <p>Оглас на клик користи неопходне колачиће за правилан рад сајта. Уз вашу сагласност можемо користити и опционалне колачиће за памћење подешавања и анализу посећености.</p>
                 </div>
                 <div class="cookie-consent-actions">
                     <button type="button" class="cookie-btn cookie-btn-accept" data-cookie-action="accept">Prihvati sve</button>

@@ -526,6 +526,11 @@
     }
 
     async function posaljiPorukuSaPrilozima(tekst, fajlovi) {
+        const oglasIdZaSlanje = aktivniOglasId;
+        const sagovornikZaSlanje = aktivniSagovornikId;
+        const privremeniId = 'privremena-' + Date.now();
+        const privremeniRed = dodajPrivremenuPoruku(tekst, privremeniId, fajlovi);
+
         try {
             const prilozi = [];
             for (const file of fajlovi) prilozi.push(await uploadujNaCloudinary(file));
@@ -537,9 +542,19 @@
             if (!response.ok) throw new Error(data.greska || 'Порука није послата.');
             izabraniPrilozi = []; prikaziIzabranePriloge();
             document.getElementById('cet-tekst-input').value = '';
-            await Promise.allSettled([osveziPorukeSamo(aktivniOglasId,aktivniSagovornikId),ucitajListuRazgovora()]);
+            // Osvежавање razgovora i liste ne blokira završetak slanja.
+            if (String(aktivniOglasId) === String(oglasIdZaSlanje) &&
+                String(aktivniSagovornikId) === String(sagovornikZaSlanje)) {
+                void osveziPorukeSamo(oglasIdZaSlanje, sagovornikZaSlanje);
+            }
+            void ucitajListuRazgovora();
             return true;
-        } catch (err) { console.error(err); alert(err.message || 'Слање прилога није успело.'); return false; }
+        } catch (err) {
+            privremeniRed.remove();
+            console.error(err);
+            alert(err.message || 'Слање прилога није успело.');
+            return false;
+        }
     }
 
     let cetMediaZoom = 1;
@@ -618,7 +633,7 @@
         });
     }
 
-    function dodajPrivremenuPoruku(tekst, privremeniId) {
+    function dodajPrivremenuPoruku(tekst, privremeniId, fajlovi = []) {
         const lista = document.getElementById('cet-poruke-lista');
 
         const prazanRazgovor = lista.querySelector('.cet-prazan-razgovor');
@@ -649,7 +664,26 @@
         });
 
         donjiRed.appendChild(vremeEl);
-        balon.appendChild(tekstEl);
+        if (tekst) balon.appendChild(tekstEl);
+
+        (fajlovi || []).forEach(file => {
+            const url = URL.createObjectURL(file);
+            if (file.type.startsWith('image/')) {
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Фотографија у поруци';
+                img.className = 'cet-poruka-slika';
+                img.addEventListener('click', () => otvoriPrilogPreview(url, 'image'));
+                balon.appendChild(img);
+            } else if (file.type.startsWith('video/')) {
+                const video = document.createElement('video');
+                video.src = url;
+                video.controls = true;
+                video.className = 'cet-poruka-video';
+                balon.appendChild(video);
+            }
+        });
+
         balon.appendChild(donjiRed);
         red.appendChild(balon);
 
@@ -967,7 +1001,7 @@
                             throw new Error('Брисање није успело.');
                         }
 
-                        await ucitajListuRazgovora();
+                        void ucitajListuRazgovora();
 
                         if (roditelj.children.length === 0) {
                             roditelj.innerHTML = '<div class="cet-prazan-razgovor"><p>Разговор је празан.</p></div>';

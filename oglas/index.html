@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Преглед огласа - МојОглас</title>
+    <title>Преглед огласа - Оглас на клик</title>
      <link rel="icon" type="image/png" href="../favikon.jpg">
     <link rel="stylesheet" href="/style.css">
     <script src="/loading.js" defer></script>
@@ -15,7 +15,7 @@
     <header class="zaglavlje">
         <div class="kontejner zaglavlje-red">
             <div class="logo-grupa">
-                <a href="/" class="naziv-sajta">Мој<span class="naglasak">Оглас</span></a>
+                <a href="/" class="naziv-sajta">Оглас на клик</a>
             </div>
 
               <div class="back-to-home">
@@ -137,7 +137,7 @@
                 if (window.DOMPurify) opisEl.innerHTML = DOMPurify.sanitize(o.opis || '', {ALLOWED_TAGS:['p','br','strong','b','em','i','u','s','ul','ol','li','h2','h3','blockquote','a','img','video','source'], ALLOWED_ATTR:['href','target','rel','src','alt','controls','playsinline','preload'], ALLOW_DATA_ATTR:false});
                 else opisEl.textContent = o.opis || '';
 
-                document.title = `${o.naslov || 'Оглас'} - МојОглас`;
+                document.title = `${o.naslov || 'Оглас'} - Оглас на клик`;
 
                 // Učitavanje fotografija oglasa
                 const IKONA_NEMA_SLIKE = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20a4 4 0 0 1 4-4h9l4-6h14l4 6h9a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="33" r="9" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M8 8 56 56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`;

@@ -64,7 +64,7 @@
 
         sidebar.innerHTML = `
             <div class="sidebar-brand">
-                <a href="/" class="sidebar-logo">Оглас <span>на клик</span></a>
+                <a href="/" class="sidebar-logo" aria-label="Оглас на клик"><span class="sidebar-logo-mark" aria-hidden="true">О</span><span class="sidebar-logo-full">Оглас <span>на клик</span></span></a>
                 <button type="button" class="sidebar-collapse" aria-label="Скупи мени" title="Скупи мени"><i class="fa-solid fa-angles-left"></i></button>
             </div>
             ${user ? `<div class="sidebar-user">${profile}</div>` : ""}

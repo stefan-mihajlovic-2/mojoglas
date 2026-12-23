@@ -251,6 +251,10 @@ export default async function handler(req, res) {
 
             // Potpis za bezbedan direktan upload na Cloudinary.
             if (akcija === 'cloudinary_potpis') {
+                const korisnikId = Number(req.body?.korisnik_id);
+                if (!Number.isInteger(korisnikId) || korisnikId <= 0) return res.status(400).json({ greska: 'Недостаје корисник.' });
+                const korisnikPostoji = await db(req).execute({ sql: 'SELECT id FROM korisnici WHERE id = ?', args: [korisnikId] });
+                if (!korisnikPostoji.rows.length) return res.status(403).json({ greska: 'Корисник није пронађен.' });
                 const cloud = req.env?.CLOUDINARY_CLOUD_NAME;
                 const apiKey = req.env?.CLOUDINARY_API_KEY;
                 const apiSecret = req.env?.CLOUDINARY_API_SECRET;
@@ -304,7 +308,9 @@ export default async function handler(req, res) {
                 !posiljalac_id ||
                 !primalac_id ||
                 typeof tekst !== 'string' ||
-                (!tekst.trim() && (!Array.isArray(prilozi) || prilozi.length === 0))
+                (!tekst.trim() && (!Array.isArray(prilozi) || prilozi.length === 0)) ||
+                !Array.isArray(prilozi) || prilozi.length > 5 ||
+                prilozi.some(p => !p || typeof p.url !== 'string' || !p.url.startsWith('https://res.cloudinary.com/') || !['image','video'].includes(p.type))
             ) {
                 return res.status(400).json({
                     greska: 'Порука не може бити празна.'

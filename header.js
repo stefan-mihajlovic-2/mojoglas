@@ -58,8 +58,8 @@
             <a href="/podesavanja-naloga/" class="sidebar-link"><i class="fa-solid fa-gear"></i><span>Подешавања налога</span></a>
             <button type="button" id="dugme-odjava" class="sidebar-link sidebar-logout"><i class="fa-solid fa-right-from-bracket"></i><span>Одјави се</span></button>` : `
             <div class="sidebar-auth-actions">
-                <a href="/prijava/" class="sidebar-login">Пријавите се</a>
-                <a href="/registracija/" class="sidebar-register">Направите налог</a>
+                <a href="/prijava/" class="sidebar-login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Пријавите се</span></a>
+                <a href="/registracija/" class="sidebar-register"><i class="fa-solid fa-user-plus" aria-hidden="true"></i><span>Направите налог</span></a>
             </div>`;
 
         sidebar.innerHTML = `

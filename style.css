@@ -2924,3 +2924,37 @@ body.sidebar-suzен .sidebar-auth-actions .sidebar-register span {
 
 /* WORD STYLE EDITOR */
 .opis-editor{border:1px solid #cfd4da;border-radius:9px;background:#fff;overflow:hidden;min-width:0;width:100%}.opis-editor-zaglavlje{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #e8ebef;font-size:14px}.opis-editor-zaglavlje span,.opis-editor-podnozje{color:#6b7280;font-size:12px}.opis-editor-alatke{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px;border-bottom:1px solid #e8ebef;background:#f7f8fa}.opis-editor-alatke button{min-height:38px;min-width:38px;padding:6px 10px;border:1px solid #d7dce2;border-radius:6px;background:#fff;color:#263445;font:600 13px Arial,sans-serif;cursor:pointer;touch-action:manipulation}.opis-editor-alatke button:hover{border-color:#06c;color:#06c}.opis-editor-razmak{width:1px;height:25px;background:#d9dee5}.opis-editor-polje{min-height:220px;padding:15px;outline:none;color:#222;font:15px/1.65 Arial,sans-serif;overflow-wrap:anywhere;word-break:break-word}.opis-editor-polje:empty:before{content:attr(data-placeholder);color:#9299a3}.opis-editor-polje p{margin:0 0 10px}.opis-editor-polje img,.opis-editor-polje video,.oglas-pun-opis img,.oglas-pun-opis video{display:block;max-width:100%;height:auto;max-height:520px;margin:12px 0;border-radius:8px}.opis-editor-polje video,.oglas-pun-opis video{width:min(100%,720px);background:#111}.opis-editor-polje a,.oglas-pun-opis a{color:#06c;text-decoration:underline;overflow-wrap:anywhere}.opis-editor-polje ul,.opis-editor-polje ol,.oglas-pun-opis ul,.oglas-pun-opis ol{padding-left:25px}.opis-editor-podnozje{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:9px 12px;border-top:1px solid #edf0f3;background:#fafbfc}.opis-editor-status{color:#06c}.oglas-pun-opis{overflow-wrap:anywhere;word-break:break-word;line-height:1.7;white-space:pre-wrap}@media(max-width:600px){.opis-editor-zaglavlje{align-items:flex-start;flex-direction:column;gap:3px;padding:10px 12px}.opis-editor-alatke{gap:5px;padding:7px}.opis-editor-alatke button{min-height:42px;padding:7px 9px;font-size:12px}.opis-editor-razmak{display:none}.opis-editor-polje{min-height:190px;padding:12px;font-size:16px}.opis-editor-polje img,.opis-editor-polje video,.oglas-pun-opis img,.oglas-pun-opis video{width:100%;max-height:360px;object-fit:contain}.opis-editor-podnozje{font-size:11px}}
+
+
+/* OGLAS NA KLIK — logo is displayed only in the sidebar */
+.zaglavlje .logo-grupa,
+.zaglavlje .naziv-sajta {
+    display: none !important;
+}
+.sidebar-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    text-decoration: none;
+}
+.sidebar-logo-mark {
+    display: none;
+    color: #0056b3 !important;
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+}
+.sidebar-logo-full {
+    display: inline;
+}
+body.sidebar-suzен .sidebar-logo-full {
+    display: none;
+}
+body.sidebar-suzен .sidebar-logo-mark {
+    display: inline;
+}
+body.sidebar-suzен .sidebar-brand {
+    gap: 0;
+}

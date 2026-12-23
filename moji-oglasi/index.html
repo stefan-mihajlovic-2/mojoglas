@@ -83,7 +83,7 @@
         const sacuvano = localStorage.getItem('prijavljen_korisnik');
 
         if (!sacuvano) {
-            window.location.href = '/login/';
+            window.location.href = '/prijava/';
             return;
         }
 
@@ -92,12 +92,12 @@
         try {
             korisnik = JSON.parse(sacuvano);
         } catch (error) {
-            window.location.href = '/login/';
+            window.location.href = '/prijava/';
             return;
         }
 
         if (!korisnik || !korisnik.id) {
-            window.location.href = '/login/';
+            window.location.href = '/prijava/';
             return;
         }
 

@@ -155,16 +155,16 @@
             header.appendChild(toggle);
             header.appendChild(menu);
 
+            // Tri crte otvaraju ISKLJUČIVO bočni meni.
+            // Akcioni/search dropdown ostaje odvojen i ne otvara se ovim dugmetom.
             toggle.addEventListener("click", event => {
                 event.stopPropagation();
-                document.body.classList.toggle("sidebar-mobile-open");
-                const opened = menu.classList.toggle("otvoren");
+                const opened = document.body.classList.toggle("sidebar-mobile-open");
                 toggle.classList.toggle("aktivan", opened);
                 toggle.setAttribute("aria-expanded", String(opened));
             });
 
             const close = () => {
-                menu.classList.remove("otvoren");
                 toggle.classList.remove("aktivan");
                 toggle.setAttribute("aria-expanded", "false");
                 document.body.classList.remove("sidebar-mobile-open");

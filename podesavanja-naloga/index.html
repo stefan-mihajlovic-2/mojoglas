@@ -107,10 +107,11 @@
 
     <script>
         const sacuvano = localStorage.getItem('prijavljen_korisnik');
-        if (!sacuvano) {
-            window.location.href = '/login/';
+        let korisnik = null;
+        try { korisnik = JSON.parse(sacuvano || 'null'); } catch { korisnik = null; }
+        if (!korisnik || !korisnik.id) {
+            window.location.replace('/prijava/');
         }
-        const korisnik = JSON.parse(sacuvano);
 
         document.addEventListener('DOMContentLoaded', async () => {
             const res = await fetch(`/api/korisnik?id=${korisnik.id}`);

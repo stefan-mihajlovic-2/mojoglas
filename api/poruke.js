@@ -339,13 +339,14 @@ export default async function handler(req, res) {
 
             const rezultat = await db(req).execute({
                 sql: `INSERT INTO poruke
-                      (oglas_id, posiljalac_id, primalac_id, tekst)
-                      VALUES (?, ?, ?, ?)`,
+                      (oglas_id, posiljalac_id, primalac_id, tekst, prilozi)
+                      VALUES (?, ?, ?, ?, ?)`,
                 args: [
                     Number(oglas_id),
                     Number(posiljalac_id),
                     Number(primalac_id),
-                    tekst.trim()
+                    tekst.trim(),
+                    JSON.stringify(prilozi)
                 ]
             });
 

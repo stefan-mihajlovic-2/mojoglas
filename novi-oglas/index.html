@@ -265,7 +265,8 @@
         }
 
         if (!korisnik || !korisnik.id) {
-            window.location.href = '/login/';
+            window.location.replace('/prijava/');
+            return;
         }
 
         let izabraneSlike = [];
@@ -361,7 +362,7 @@
         document.getElementById('postavi-oglas-forma').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!korisnik || !korisnik.id) {
-                window.location.href = '/login/';
+                window.location.href = '/prijava/';
                 return;
             }
 

@@ -1,6 +1,7 @@
 
 import { createClient } from '@libsql/client/web';
 
+async function cloudinaryPotpis(params, secret) { const s=Object.keys(params).sort().filter(k=>params[k]!==undefined&&params[k]!==null&&params[k]!=='').map(k=>`${k}=${params[k]}`).join('&')+secret; const h=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s)); return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
 function db(req) {
     return createClient({
         url: req.env.TURSO_DATABASE_URL,
@@ -215,6 +216,7 @@ export default async function handler(req, res) {
                         !naslov.trim() ||
                         typeof opis !== 'string' ||
                         !opis.trim() ||
+                        opis.length > 100000 ||
                         cena === undefined ||
                         cena === '' ||
                         !Number.isFinite(Number(cena)) ||
@@ -366,7 +368,7 @@ export default async function handler(req, res) {
             // OBJAVLJIVANJE NOVOG OGLASA
             // ==================================
 
-            if (!korisnik_id || !naslov || !opis ||
+            if (!korisnik_id || !naslov || !opis || typeof opis !== 'string' || opis.length > 100000 ||
                 cena === undefined || cena === '' ||
                 !kategorija || !mesto) {
 

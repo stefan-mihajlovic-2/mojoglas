@@ -8,6 +8,7 @@
      <link rel="icon" type="image/png" href="../favikon.jpg">
     <link rel="stylesheet" href="/style.css">
     <script src="/loading.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 </head>
 <body>
 
@@ -132,6 +133,9 @@
                 }
 
                 const o = podaci.oglas;
+                const opisEl = document.getElementById('oglas-pun-opis');
+                if (window.DOMPurify) opisEl.innerHTML = DOMPurify.sanitize(o.opis || '', {ALLOWED_TAGS:['p','br','strong','b','em','i','u','s','ul','ol','li','h2','h3','blockquote','a','img','video','source'], ALLOWED_ATTR:['href','target','rel','src','alt','controls','playsinline','preload'], ALALLOW_DATA_ATTR:false});
+                else opisEl.textContent = o.opis || '';
 
                 document.title = `${o.naslov || 'Оглас'} - МојОглас`;
 
@@ -253,9 +257,7 @@
 
                                 <h2>Опис огласа</h2>
 
-                                <div class="oglas-pun-opis">
-                                    ${escapeHtml(o.opis)}
-                                </div>
+                                <div class="oglas-pun-opis" id="oglas-pun-opis"></div>
                             </div>
                         </div>
 

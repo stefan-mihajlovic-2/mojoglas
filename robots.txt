@@ -1,12 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /prijava/
-Disallow: /login/
-Disallow: /registracija/
-Disallow: /register/
-Disallow: /moji-oglasi/
-Disallow: /poruke/
-Disallow: /sacuvani-oglasi/
-Disallow: /podesavanja-naloga/
 
 Sitemap: https://www.oglasnaklik.iz.rs/sitemap.xml

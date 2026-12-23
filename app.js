@@ -237,6 +237,23 @@ function prikaziStanjeSrca(dugme, sacuvan) {
 }
 
 
+const PODRAZUMEVANA_SLIKA_OGLASA = "https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80";
+
+function izvuciSlikeOglasa(vrednost) {
+    if (!vrednost) return [];
+    if (Array.isArray(vrednost)) return vrednost.flatMap(izvuciSlikeOglasa);
+    if (typeof vrednost !== 'string') return [];
+    const tekst = vrednost.trim();
+    if (!tekst) return [];
+    if (tekst.startsWith('[') || tekst.startsWith('"')) {
+        try {
+            const parsirano = JSON.parse(tekst);
+            if (parsirano !== tekst) return izvuciSlikeOglasa(parsirano);
+        } catch {}
+    }
+    return [tekst];
+}
+
 // ==========================================
 // UČITAVANJE OGLASA
 // ==========================================
@@ -324,24 +341,10 @@ async function ucitajOglase() {
 
             kartica.className = 'oglas-kartica';
 
-            let slika =
-                'https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80';
-
-            if (oglas.slika_url) {
-                try {
-                    const nizSlika = JSON.parse(oglas.slika_url);
-
-                    if (
-                        Array.isArray(nizSlika) &&
-                        nizSlika.length > 0
-                    ) {
-                        slika = nizSlika[0];
-                    }
-
-                } catch {
-                    slika = oglas.slika_url;
-                }
-            }
+            const slikeOglasa = izvuciSlikeOglasa(oglas.slika_url);
+            const slika = slikeOglasa.length > 0
+                ? slikeOglasa[0]
+                : PODRAZUMEVANA_SLIKA_OGLASA;
 
             const sacuvan = sacuvaniOglasi.has(
                 Number(oglas.id)
@@ -374,6 +377,11 @@ async function ucitajOglase() {
                     </div>
                 </a>
             `;
+
+            const slikaEl = kartica.querySelector('.oglas-slika');
+            slikaEl.addEventListener('error', () => {
+                slikaEl.src = PODRAZUMEVANA_SLIKA_OGLASA;
+            }, { once: true });
 
             const dugmeSrce = kartica.querySelector(
                 '.dugme-srce'

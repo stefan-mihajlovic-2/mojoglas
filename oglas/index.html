@@ -4,7 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Преглед огласа - Оглас на клик</title>
+    <meta name="description" content="Детаљи огласа на сајту Оглас на клик. Прегледајте цену, опис, фотографије и информације о продавцу.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta property="og:site_name" content="Оглас на клик">
+    <meta property="og:locale" content="sr_RS">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="Оглас | Оглас на клик">
+    <meta property="og:description" content="Детаљи огласа на сајту Оглас на клик.">
+    <title>Оглас | Оглас на клик</title>
      <link rel="icon" type="image/png" href="../favikon.jpg">
     <link rel="stylesheet" href="/style.css">
     <script src="/loading.js" defer></script>
@@ -119,6 +126,7 @@
             const kontejner = document.getElementById('oglas-detalji-glavno');
 
             if (!oglasId) {
+                document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
                 kontejner.innerHTML = '<p id="status-poruka">Оглас није изабран.</p>';
                 return;
             }
@@ -128,6 +136,7 @@
                 const podaci = await odgovor.json();
 
                 if (!odgovor.ok || !podaci.oglas) {
+                    document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
                     kontejner.innerHTML = '<p id="status-poruka">Оглас није пронађен или је обрисан.</p>';
                     return;
                 }
@@ -135,6 +144,35 @@
                 const o = podaci.oglas;
 
                 document.title = `${o.naslov || 'Оглас'} - Оглас на клик`;
+
+                const aktivanOglas = o.status === 'aktivan';
+                const opisZaPretragu = String(o.opis || '')
+                    .replace(/<[^>]*>/g, ' ')
+                    .replace(/&nbsp;/gi, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                    .slice(0, 160) || 'Погледајте детаље огласа, цену и фотографије на сајту Оглас на клик.';
+                const canonicalUrl = new URL(window.location.href);
+                canonicalUrl.hash = '';
+                canonicalUrl.search = '';
+                canonicalUrl.searchParams.set('id', String(o.id));
+
+                document.querySelector('meta[name="robots"]')?.setAttribute(
+                    'content',
+                    aktivanOglas ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'
+                );
+                document.querySelector('meta[name="description"]')?.setAttribute('content', opisZaPretragu);
+                document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+                document.querySelector('meta[property="og:description"]')?.setAttribute('content', opisZaPretragu);
+                document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl.href);
+
+                let canonicalLink = document.querySelector('link[rel="canonical"]');
+                if (!canonicalLink) {
+                    canonicalLink = document.createElement('link');
+                    canonicalLink.rel = 'canonical';
+                    document.head.appendChild(canonicalLink);
+                }
+                canonicalLink.href = canonicalUrl.href;
 
                 // Učitavanje fotografija oglasa
                 const IKONA_NEMA_SLIKE = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20a4 4 0 0 1 4-4h9l4-6h14l4 6h9a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="33" r="9" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M8 8 56 56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`;
@@ -160,6 +198,49 @@
                 let slike = izvuciSlikeOglasa(o.slika_url)
                     .map(url => bezbedanUrl(url, ''))
                     .filter(Boolean);
+
+                const slikeApsolutne = slike
+                    .filter(url => !url.startsWith('data:'))
+                    .map(url => new URL(url, window.location.origin).href);
+                if (slikeApsolutne.length) {
+                    let ogImage = document.querySelector('meta[property="og:image"]');
+                    if (!ogImage) {
+                        ogImage = document.createElement('meta');
+                        ogImage.setAttribute('property', 'og:image');
+                        document.head.appendChild(ogImage);
+                    }
+                    ogImage.content = slikeApsolutne[0];
+                }
+
+                if (aktivanOglas) {
+                    const cenaZaSchema = Number(o.cena);
+                    const schema = {
+                        "@context": "https://schema.org",
+                        "@type": "Product",
+                        "name": String(o.naslov || 'Оглас'),
+                        "description": opisZaPretragu,
+                        "url": canonicalUrl.href,
+                        "image": slikeApsolutne,
+                        "category": String(o.kategorija || ''),
+                        "offers": {
+                            "@type": "Offer",
+                            "url": canonicalUrl.href,
+                            "priceCurrency": String(o.valuta || 'RSD').toUpperCase(),
+                            "availability": "https://schema.org/InStock"
+                        }
+                    };
+                    if (Number.isFinite(cenaZaSchema) && cenaZaSchema >= 0) {
+                        schema.offers.price = String(cenaZaSchema);
+                    }
+                    let schemaScript = document.getElementById('seo-oglas-schema');
+                    if (!schemaScript) {
+                        schemaScript = document.createElement('script');
+                        schemaScript.id = 'seo-oglas-schema';
+                        schemaScript.type = 'application/ld+json';
+                        document.head.appendChild(schemaScript);
+                    }
+                    schemaScript.textContent = JSON.stringify(schema);
+                }
 
                 const imaSlika = slike.length > 0;
 

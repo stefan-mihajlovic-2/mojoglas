@@ -8,6 +8,16 @@ function db(req) {
     });
 }
 
+
+async function cloudinaryPotpis(params, secret) {
+    const tekst = Object.keys(params).sort()
+        .filter(k => params[k] !== undefined && params[k] !== null && params[k] !== '')
+        .map(k => `${k}=${params[k]}`)
+        .join('&') + secret;
+    const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(tekst));
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default async function handler(req, res) {
 
     // ==========================================
@@ -233,6 +243,20 @@ export default async function handler(req, res) {
         try {
             const { akcija } = req.body || {};
 
+            // Potpis za bezbedan direktan upload na Cloudinary.
+            if (akcija === 'cloudinary_potpis') {
+                const cloud = req.env?.CLOUDINARY_CLOUD_NAME;
+                const apiKey = req.env?.CLOUDINARY_API_KEY;
+                const apiSecret = req.env?.CLOUDINARY_API_SECRET;
+                if (!cloud || !apiKey || !apiSecret) {
+                    return res.status(500).json({ greska: 'Cloudinary nije podešen na serveru.' });
+                }
+                const timestamp = Math.floor(Date.now() / 1000);
+                const params = { folder: 'mojoglas/poruke', timestamp };
+                const signature = await cloudinaryPotpis(params, apiSecret);
+                return res.status(200).json({ cloud_name: cloud, api_key: apiKey, timestamp, folder: params.folder, signature });
+            }
+
             // BLOKIRANJE
             if (akcija === 'blokiraj') {
                 const { blokirao_id, blokirani_id } = req.body;
@@ -265,7 +289,8 @@ export default async function handler(req, res) {
                 oglas_id,
                 posiljalac_id,
                 primalac_id,
-                tekst
+                tekst,
+                prilozi = []
             } = req.body || {};
 
             if (
@@ -273,7 +298,7 @@ export default async function handler(req, res) {
                 !posiljalac_id ||
                 !primalac_id ||
                 typeof tekst !== 'string' ||
-                !tekst.trim()
+                (!tekst.trim() && (!Array.isArray(prilozi) || prilozi.length === 0))
             ) {
                 return res.status(400).json({
                     greska: 'Порука не може бити празна.'

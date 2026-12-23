@@ -32,7 +32,7 @@ app.get('/', (req, res) => {
 
 app.get('/sitemap.xml', async (req, res) => {
     try {
-        const { createClient } = await import('@libsql/client');
+        const { createClient } = await import('@libsql/client/web');
         const client = createClient({
             url: process.env.TURSO_DATABASE_URL,
             authToken: process.env.TURSO_AUTH_TOKEN

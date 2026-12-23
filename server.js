@@ -24,6 +24,18 @@ app.use((req, res, next) => {
     next();
 });
 
+// Privremeni SEO logovi: proveravamo da li Google i drugi klijenti stižu do servera.
+app.use((req, res, next) => {
+    if (req.path === '/robots.txt' || req.path === '/sitemap.xml') {
+        const userAgent = req.get('user-agent') || 'unknown';
+        console.log(`[SEO REQUEST] ${req.method} ${req.originalUrl} | UA: ${userAgent}`);
+        res.on('finish', () => {
+            console.log(`[SEO RESPONSE] ${req.method} ${req.originalUrl} | status: ${res.statusCode}`);
+        });
+    }
+    next();
+});
+
 app.use(express.static(__dirname));
 
 app.get('/', (req, res) => {

@@ -197,7 +197,6 @@
                 <div class="cookie-consent-copy">
                     <div class="cookie-consent-heading"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><strong>Vaša privatnost nam je važna</strong></div>
                     <p>МојОглас користи неопходне колачиће за правилан рад сајта. Уз вашу сагласност možemo koristiti i opcionalne kolačiće za pamćenje podešavanja i analizu posećenosti.</p>
-                    <a class="cookie-consent-details" href="/politika-privatnosti/">Saznajte više o privatnosti</a>
                 </div>
                 <div class="cookie-consent-actions">
                     <button type="button" class="cookie-btn cookie-btn-accept" data-cookie-action="accept">Prihvati sve</button>

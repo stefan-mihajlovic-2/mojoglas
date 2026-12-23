@@ -2756,3 +2756,41 @@ body.sidebar-suzен .sidebar-link i { width: auto; }
     .cookie-btn { flex:1 1 auto; }
     .cookie-preferences-trigger { right:12px; bottom:12px; }
 }
+
+
+/* Gostujuća prijava i registracija ostaju dostupne i u skupljenom sidebaru */
+body.sidebar-suzен .sidebar-auth-actions {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0;
+}
+body.sidebar-suzен .sidebar-auth-actions .sidebar-login,
+body.sidebar-suzен .sidebar-auth-actions .sidebar-register {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0;
+    white-space: nowrap;
+}
+body.sidebar-suzен .sidebar-auth-actions .sidebar-login i,
+body.sidebar-suzен .sidebar-auth-actions .sidebar-register i {
+    display: inline-block;
+    width: 18px;
+    text-align: center;
+    font-size: 15px;
+}
+body.sidebar-suzен .sidebar-auth-actions .sidebar-login span,
+body.sidebar-suzен .sidebar-auth-actions .sidebar-register span {
+    display: none;
+}
+@media (max-width:760px) {
+    body.sidebar-suzен .sidebar-auth-actions {
+        display: grid;
+    }
+    body.sidebar-suzен .sidebar-auth-actions .sidebar-login,
+    body.sidebar-suzен .sidebar-auth-actions .sidebar-register {
+        justify-content: center;
+    }
+}

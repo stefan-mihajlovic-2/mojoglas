@@ -185,8 +185,25 @@
 
     const setupCookieConsent = () => {
         const STORAGE_KEY = "mojoglas_cookie_consent_v1";
+        const UMAMI_SCRIPT_ID = "mojoglas-umami-analytics";
+        const UMAMI_WEBSITE_ID = "2a72806b-baa2-49cf-8870-a2757f994997";
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch {}
+
+        const loadUmami = () => {
+            if (document.getElementById(UMAMI_SCRIPT_ID)) return;
+            const script = document.createElement("script");
+            script.id = UMAMI_SCRIPT_ID;
+            script.defer = true;
+            script.src = "https://cloud.umami.is/script.js";
+            script.dataset.websiteId = UMAMI_WEBSITE_ID;
+            document.head.appendChild(script);
+        };
+
+        // Umami se učitava isključivo nakon saglasnosti za analitiku.
+        if (saved && saved.necessary === true && saved.analytics === true) {
+            loadUmami();
+        }
 
         const panel = document.createElement("section");
         panel.className = "cookie-consent";
@@ -196,7 +213,7 @@
             <div class="cookie-consent-main">
                 <div class="cookie-consent-copy">
                     <div class="cookie-consent-heading"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><strong>Vaša privatnost nam je važna</strong></div>
-                    <p>МојОглас користи неопходне колачиће за правилан рад сајта. Уз вашу сагласност možemo koristiti i opcionalne kolačiće za pamćenje podešavanja i analizu posećenosti.</p>
+                    <p>МојОглас користи неопходне колачиће за правилан рад сајта. Уз вашу сагласност можемо користити и опционалне колачиће за памћење подешавања и анализу посећености.</p>
                 </div>
                 <div class="cookie-consent-actions">
                     <button type="button" class="cookie-btn cookie-btn-accept" data-cookie-action="accept">Prihvati sve</button>
@@ -232,9 +249,23 @@
             settingsToggle.textContent = open ? "Zatvori podešavanja" : "Podešavanja";
         };
         const save = preferences => {
-            const record = { necessary: true, functional: !!preferences.functional, analytics: !!preferences.analytics, savedAt: new Date().toISOString() };
+            const previousAnalytics = !!(saved && saved.analytics);
+            const record = {
+                necessary: true,
+                functional: !!preferences.functional,
+                analytics: !!preferences.analytics,
+                savedAt: new Date().toISOString()
+            };
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(record)); } catch {}
+            saved = record;
             hidePanel();
+
+            if (record.analytics) {
+                loadUmami();
+            } else if (previousAnalytics) {
+                // Ponovno učitavanje uklanja Umami skriptu i njene event listenere iz aktivne stranice.
+                window.location.reload();
+            }
         };
 
         if (saved && saved.necessary === true) {
@@ -254,10 +285,8 @@
             if (action === "save") save({ functional: functional.checked, analytics: analytics.checked });
         });
         settingsButton.addEventListener("click", () => {
-            if (saved) {
-                functional.checked = !!saved.functional;
-                analytics.checked = !!saved.analytics;
-            }
+            functional.checked = !!(saved && saved.functional);
+            analytics.checked = !!(saved && saved.analytics);
             setSettingsOpen(true);
             showPanel();
         });

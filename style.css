@@ -2958,3 +2958,31 @@ body.sidebar-suzен .sidebar-logo-mark {
 body.sidebar-suzен .sidebar-brand {
     gap: 0;
 }
+
+
+/* OGLAS NA KLIK — trobojni naziv brenda */
+.sidebar-logo-full {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.65px;
+}
+.sidebar-logo-full .logo-oglas {
+    color: #e53935 !important;
+}
+.sidebar-logo-full .logo-na {
+    color: #1769d2 !important;
+}
+.sidebar-logo-full .logo-klik {
+    color: #f2c500 !important;
+}
+.sidebar-logo-mark {
+    background: linear-gradient(90deg, #e53935 0 33.33%, #1769d2 33.33% 66.66%, #f2c500 66.66% 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent !important;
+}

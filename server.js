@@ -38,7 +38,7 @@ app.all('/api/sacuvani-oglasi', sacuvaniOglasiHandler);
 
 if (!process.env.NETLIFY && process.env.NODE_ENV !== 'production') {
     app.listen(process.env.PORT || 3000, () => {
-        console.log('MojOglas radi na http://localhost:3000');
+        console.log('Oglas na klik radi na http://localhost:3000');
     });
 }
 

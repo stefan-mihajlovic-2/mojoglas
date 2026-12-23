@@ -73,26 +73,9 @@
         </aside>
 
         <main class="desni-sadrzaj">
-            <section class="istaknute-kategorije">
-                <div class="promo-kartica">
-                    <div>
-                        <h3>Техника и телефони</h3>
-                        <p id="broj-tehnika">Учитавање...</p>
-                        <a href="/?kategorija=tehnika" class="dugme-pogledaj">Погледајте огласе</a>
-                    </div>
-                </div>
-                <div class="promo-kartica">
-                    <div>
-                        <h3>Возила и делови</h3>
-                        <p id="broj-vozila">Учитавање...</p>
-                        <a href="/?kategorija=vozila" class="dugme-pogledaj">Погледајте огласе</a>
-                    </div>
-                </div>
-            </section>
-
             <section class="popularno-sekcija">
                 <h2>Категорије</h2>
-                <div class="kategorije-red" id="lista-kategorija">
+                <div class="kategorije-red" id="lista-kategorija">\n                    <!-- Broj oglasa se prikazuje kao tooltip na svakoj kategoriji. -->
     <a href="/?kategorija=racunari" class="kat-stavka">
         <div class="kat-krug">
             <img src="https://cdn-icons-png.flaticon.com/512/4703/4703650.png" alt="Рачунари" class="kat-ikona">
@@ -149,6 +132,35 @@
             </section>
         </main>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const kategorije = document.querySelectorAll('#lista-kategorija .kat-stavka');
+            if (!kategorije.length) return;
+
+            try {
+                const odgovor = await fetch('/api/oglasi?brojaci=1');
+                if (!odgovor.ok) throw new Error('Brojači nisu dostupni.');
+                const podaci = await odgovor.json();
+                const brojevi = podaci.brojevi || {};
+
+                kategorije.forEach(stavka => {
+                    const url = new URL(stavka.href, window.location.origin);
+                    const kategorija = (url.searchParams.get('kategorija') || '').toLowerCase();
+                    const broj = Number(brojevi[kategorija] || 0);
+                    const naziv = (stavka.querySelector('span')?.textContent || 'Категорија').trim();
+                    const opis = broj === 1 ? '1 активан оглас' :
+                        (broj >= 2 && broj <= 4 ? broj + ' активна огласа' : broj + ' активних огласа');
+                    stavka.title = naziv + ': ' + opis;
+                    const ikona = stavka.querySelector('.kat-ikona');
+                    if (ikona) ikona.title = naziv + ': ' + opis;
+                    stavka.setAttribute('aria-label', naziv + ', ' + opis);
+                });
+            } catch (greska) {
+                console.error('Грешка при учитавању броја огласа по категоријама:', greska);
+            }
+        });
+    </script>
 
     <script src="/app.js"></script>
     <script src="/header.js"></script>

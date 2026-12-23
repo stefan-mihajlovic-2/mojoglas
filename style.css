@@ -3121,6 +3121,11 @@ body.sidebar-suzен .sidebar-brand {
 }
 
 
+/* Dugme za otvaranje dropdowna prikazuje se samo na mobilnim uređajima. */
+.header-dropdown-toggle {
+    display: none;
+}
+
 /* Mobilni raspored: logo u zaglavlju; dropdown ima svoje dugme,
    dok hamburger otvara isključivo bočni meni. */
 @media (max-width: 760px) {

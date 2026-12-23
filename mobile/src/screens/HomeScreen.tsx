@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#222", fontSize: 15, paddingVertical: 9 },
   content: { paddingHorizontal: 15, paddingTop: 15, paddingBottom: 30 },
   sectionHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginBottom: 12 },
-  sectionTitle: { color: "#202833", fontSize: 19, fontWeight: "750" },
+  sectionTitle: { color: "#202833", fontSize: 19, fontWeight: "700" },
   sectionHint: { color: "#8993a1", fontSize: 12 },
   categories: { gap: 14, paddingBottom: 9, paddingRight: 5 },
   categoryItem: { width: 83, alignItems: "center", gap: 7 },

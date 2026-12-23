@@ -8,6 +8,9 @@
       <link rel="icon" type="image/png" href="../favikon.jpg">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/loading.css">
+<style>
+.cet-prilozi-preview{display:flex;flex-wrap:wrap;gap:8px;padding:6px 10px}.cet-prilog-preview-item{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #dbe3ec;border-radius:8px;padding:6px 9px;font-size:13px}.cet-prilog-preview-item button{border:0;background:transparent;font-size:20px;cursor:pointer}.cet-poruka-slika{display:block;max-width:min(260px,65vw);max-height:260px;object-fit:cover;border-radius:9px;margin:6px 0;cursor:zoom-in}.cet-poruka-video{display:block;max-width:min(300px,70vw);max-height:280px;border-radius:9px;margin:6px 0}
+</style>
 </head>
 <body>
 
@@ -99,6 +102,7 @@
                         <div id="cet-blok-obavestenje" class="cet-blok-traka skriveno"></div>
 
                         <div id="smajli-panel" class="smajli-panel skriveno"></div>
+                        <div id="cet-prilozi-preview" class="cet-prilozi-preview"></div>
 
                         <form id="cet-forma-slanje" class="cet-unos-traka">
                             <button type="button" id="dugme-smajli" class="cet-alat-btn" title="Убаци смајли">
@@ -117,6 +121,8 @@
                                 </svg>
                             </button>
 
+                            <input type="file" id="cet-prilog-input" accept="image/*,video/*" multiple hidden>
+                            <button type="button" id="cet-prilog-btn" class="cet-alat-btn" title="Додај фотографију или видео" aria-label="Додај фотографију или видео">📎</button>
                             <textarea id="cet-tekst-input" rows="1" placeholder="Унесите Вашу поруку..."></textarea>
                             <button type="submit" class="dugme-posalji-cet">Пошаљи</button>
                         </form>
@@ -222,6 +228,7 @@
     let meneBlokirao = false;
     let osvezavanjeInterval = null;
     let slanjeUToku = false;
+    let izabraniPrilozi = [];
 
     const smajlijiLista = [
         '😀','😁','😂','🤣','😊','😉','😍','😘','😎','🤔',
@@ -243,6 +250,18 @@
 
         const inputPolje = document.getElementById('cet-tekst-input');
         const formaSlanje = document.getElementById('cet-forma-slanje');
+        const prilogInput = document.getElementById('cet-prilog-input');
+        document.getElementById('cet-prilog-btn').addEventListener('click', () => prilogInput.click());
+        prilogInput.addEventListener('change', () => {
+            for (const file of Array.from(prilogInput.files || [])) {
+                if (izabraniPrilozi.length >= 5) { alert('Највише 5 прилога по поруци.'); break; }
+                if (!(file.type.startsWith('image/') || file.type.startsWith('video/'))) { alert('Дозвољене су само слике и видео-снимци.'); continue; }
+                if (file.size > 50 * 1024 * 1024) { alert('Фајл мора бити мањи од 50 MB.'); continue; }
+                izabraniPrilozi.push(file);
+            }
+            prilogInput.value = '';
+            prikaziIzabranePriloge();
+        });
 
         inputPolje.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -258,7 +277,7 @@
 
             const tekst = inputPolje.value.trim();
 
-            if (!tekst || !aktivniOglasId || !aktivniSagovornikId) return;
+            if ((!tekst && izabraniPrilozi.length === 0) || !aktivniOglasId || !aktivniSagovornikId) return;
             if (jaBlokirao || meneBlokirao) return;
 
             slanjeUToku = true;
@@ -271,7 +290,7 @@
             document.getElementById('smajli-panel').classList.add('skriveno');
 
             try {
-                const poslato = await posaljiTekstPoruke(tekst);
+                const poslato = await posaljiPorukuSaPrilozima(tekst, izabraniPrilozi.slice());
 
                 if (!poslato && !inputPolje.value.trim()) {
                     inputPolje.value = tekst;
@@ -433,6 +452,72 @@
             });
 
             panel.appendChild(btn);
+        });
+    }
+
+
+    function prikaziIzabranePriloge() {
+        const preview = document.getElementById('cet-prilozi-preview');
+        preview.innerHTML = '';
+        izabraniPrilozi.forEach((file, index) => {
+            const item = document.createElement('div');
+            item.className = 'cet-prilog-preview-item';
+            const label = document.createElement('span');
+            label.textContent = (file.type.startsWith('video/') ? 'Видео: ' : 'Слика: ') + file.name;
+            const remove = document.createElement('button');
+            remove.type = 'button'; remove.textContent = '×';
+            remove.addEventListener('click', () => { izabraniPrilozi.splice(index, 1); prikaziIzabranePriloge(); });
+            item.append(label, remove); preview.appendChild(item);
+        });
+    }
+
+    async function uploadujNaCloudinary(file) {
+        const sr = await fetch('/api/poruke', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({akcija:'cloudinary_potpis'}) });
+        const sign = await sr.json();
+        if (!sr.ok) throw new Error(sign.greska || 'Cloudinary потпис није доступан.');
+        const form = new FormData();
+        form.append('file', file); form.append('api_key', sign.api_key);
+        form.append('timestamp', String(sign.timestamp)); form.append('folder', sign.folder);
+        form.append('signature', sign.signature);
+        const kind = file.type.startsWith('video/') ? 'video' : 'image';
+        const response = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(sign.cloud_name) + '/' + kind + '/upload', {method:'POST',body:form});
+        const result = await response.json();
+        if (!response.ok) throw new Error((result.error && result.error.message) || 'Отпремање није успело.');
+        return {url:result.secure_url,type:kind,name:file.name};
+    }
+
+    async function posaljiPorukuSaPrilozima(tekst, fajlovi) {
+        try {
+            const prilozi = [];
+            for (const file of fajlovi) prilozi.push(await uploadujNaCloudinary(file));
+            const response = await fetch('/api/poruke', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({oglas_id:aktivniOglasId,posiljalac_id:mojKorisnik.id,primalac_id:aktivniSagovornikId,tekst,prilozi})
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.greska || 'Порука није послата.');
+            izabraniPrilozi = []; prikaziIzabranePriloge();
+            document.getElementById('cet-tekst-input').value = '';
+            await Promise.allSettled([osveziPorukeSamo(aktivniOglasId,aktivniSagovornikId),ucitajListuRazgovora()]);
+            return true;
+        } catch (err) { console.error(err); alert(err.message || 'Слање прилога није успело.'); return false; }
+    }
+
+    function dodajPrilogePoruci(balon, prilozi) {
+        if (!Array.isArray(prilozi)) return;
+        prilozi.forEach(prilog => {
+            if (!prilog || typeof prilog.url !== 'string' || !prilog.url.startsWith('https://')) return;
+            if (prilog.type === 'video') {
+                const video = document.createElement('video');
+                video.src = prilog.url; video.controls = true; video.preload = 'metadata';
+                video.className = 'cet-poruka-video'; balon.appendChild(video);
+            } else if (prilog.type === 'image') {
+                const img = document.createElement('img');
+                img.src = prilog.url; img.alt = 'Фотографија у поруци'; img.loading = 'lazy';
+                img.className = 'cet-poruka-slika';
+                img.addEventListener('click', () => window.open(prilog.url, '_blank', 'noopener'));
+                balon.appendChild(img);
+            }
         });
     }
 
@@ -815,7 +900,10 @@
 
             donjiRed.appendChild(vremeEl);
 
-            balon.appendChild(tekstEl);
+            if (p.tekst) balon.appendChild(tekstEl);
+            let prilozi = p.prilozi || [];
+            if (typeof prilozi === 'string') { try { prilozi = JSON.parse(prilozi); } catch { prilozi = []; } }
+            dodajPrilogePoruci(balon, prilozi);
             balon.appendChild(donjiRed);
 
             red.appendChild(balon);

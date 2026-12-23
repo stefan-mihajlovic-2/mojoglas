@@ -184,6 +184,18 @@ export default async function handler(req, res) {
                 mesto,
                 slika_url
             } = body;
+            if (akcija === 'cloudinary_opis_potpis') {
+                const uid = Number(korisnik_id);
+                if (!Number.isSafeInteger(uid) || uid <= 0) return res.status(400).json({ greska: 'Недостаје корисник.' });
+                const exists = await db(req).execute({ sql: 'SELECT id FROM korisnici WHERE id = ?', args: [uid] });
+                if (!exists.rows.length) return res.status(403).json({ greska: 'Корисник није пронађен.' });
+                const cloud = req.env?.CLOUDINARY_CLOUD_NAME, key = req.env?.CLOUDINARY_API_KEY, secret = req.env?.CLOUDINARY_API_SECRET;
+                if (!cloud || !key || !secret) return res.status(500).json({ greska: 'Cloudinary није подешен на серверу.' });
+                const timestamp = Math.floor(Date.now() / 1000), folder = 'mojoglas/opisi';
+                const signature = await cloudinaryPotpis({ folder, timestamp }, secret);
+                return res.status(200).json({ cloud_name: cloud, api_key: key, timestamp, folder, signature });
+            }
+
 
             // ==================================
             // PROVERA ID-EVA

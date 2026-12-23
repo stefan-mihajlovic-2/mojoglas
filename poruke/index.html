@@ -472,7 +472,7 @@
     }
 
     async function uploadujNaCloudinary(file) {
-        const sr = await fetch('/api/poruke', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({akcija:'cloudinary_potpis'}) });
+        const sr = await fetch('/api/poruke', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({akcija:'cloudinary_potpis', korisnik_id: mojKorisnik.id}) });
         const sign = await sr.json();
         if (!sr.ok) throw new Error(sign.greska || 'Cloudinary потпис није доступан.');
         const form = new FormData();

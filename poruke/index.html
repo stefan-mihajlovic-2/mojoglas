@@ -464,6 +464,18 @@
             item.className = 'cet-prilog-preview-item';
             const label = document.createElement('span');
             label.textContent = (file.type.startsWith('video/') ? 'Видео: ' : 'Слика: ') + file.name;
+            if (file.type.startsWith('image/')) {
+                const thumb = document.createElement('img');
+                thumb.src = URL.createObjectURL(file);
+                thumb.alt = 'Преглед прилога';
+                thumb.style.cssText = 'width:42px;height:42px;object-fit:cover;border-radius:6px';
+                item.appendChild(thumb);
+            } else if (file.type.startsWith('video/')) {
+                const thumb = document.createElement('span');
+                thumb.textContent = '▶';
+                thumb.style.cssText = 'font-size:20px;padding:0 8px';
+                item.appendChild(thumb);
+            }
             const remove = document.createElement('button');
             remove.type = 'button'; remove.textContent = '×';
             remove.addEventListener('click', () => { izabraniPrilozi.splice(index, 1); prikaziIzabranePriloge(); });

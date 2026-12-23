@@ -43,10 +43,7 @@
                     <span>${user.username ? "@" + escapeText(user.username) : "Пријављени корисник"}</span>
                 </div>
             </div>` : `
-            <div class="sidebar-guest">
-                <span class="sidebar-guest-icon"><i class="fa-regular fa-user"></i></span>
-                <div><strong>Добродошли на МојОглас</strong><span>Прегледате као гост</span></div>
-            </div>`;
+`;
 
         const publicLinks = `
             <a href="/" class="sidebar-link"><i class="fa-solid fa-house"></i><span>Почетна</span></a>
@@ -70,7 +67,7 @@
                 <a href="/" class="sidebar-logo">Мој<span>Оглас</span></a>
                 <button type="button" class="sidebar-collapse" aria-label="Скупи мени" title="Скупи мени"><i class="fa-solid fa-angles-left"></i></button>
             </div>
-            <div class="sidebar-user">${profile}</div>
+            ${user ? `<div class="sidebar-user">${profile}</div>` : ""}
             <nav class="sidebar-nav" aria-label="Главна навигација">
                 ${publicLinks}
                 ${accountLinks}

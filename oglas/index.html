@@ -136,26 +136,32 @@
                 document.title = `${o.naslov || 'Оглас'} - МојОглас`;
 
                 // Učitavanje fotografija oglasa
-                let slike = [];
+                const PODRAZUMEVANA_SLIKA_OGLASA = "https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80";
 
-                if (o.slika_url) {
-                    try {
-                        const parsirano = JSON.parse(o.slika_url);
+                function izvuciSlikeOglasa(vrednost) {
+                    if (!vrednost) return [];
+                    if (Array.isArray(vrednost)) return vrednost.flatMap(izvuciSlikeOglasa);
+                    if (typeof vrednost !== 'string') return [];
 
-                        slike = Array.isArray(parsirano)
-                            ? parsirano
-                            : [o.slika_url];
-                    } catch {
-                        slike = [o.slika_url];
+                    const tekst = vrednost.trim();
+                    if (!tekst) return [];
+
+                    if (tekst.startsWith('[') || tekst.startsWith('"')) {
+                        try {
+                            const parsirano = JSON.parse(tekst);
+                            if (parsirano !== tekst) return izvuciSlikeOglasa(parsirano);
+                        } catch {}
                     }
+
+                    return [tekst];
                 }
 
-                slike = slike
+                let slike = izvuciSlikeOglasa(o.slika_url)
                     .map(url => bezbedanUrl(url, ''))
                     .filter(Boolean);
 
                 if (slike.length === 0) {
-                    slike = ['/favicon.png'];
+                    slike = [PODRAZUMEVANA_SLIKA_OGLASA];
                 }
 
                 const datumKreiranja = o.kreiran_u
@@ -294,6 +300,11 @@
 
                 const glavnaImg = document.getElementById('glavna-slika-prikaz');
                 const brojacEl = document.getElementById('galerija-brojac');
+
+                glavnaImg.addEventListener('error', () => {
+                    glavnaImg.src = PODRAZUMEVANA_SLIKA_OGLASA;
+                    glavnaImg.alt = 'Оглас нема фотографију';
+                }, { once: true });
                 const maleKontejner = document.getElementById('galerija-male');
                 const btnPrethodna = document.getElementById('slika-prethodna');
                 const btnSledeca = document.getElementById('slika-sledeca');
@@ -320,6 +331,9 @@
 
                     img.src = src;
                     img.alt = `Слика ${idx + 1}`;
+                    img.addEventListener('error', () => {
+                        img.src = PODRAZUMEVANA_SLIKA_OGLASA;
+                    }, { once: true });
 
                     btn.appendChild(img);
 

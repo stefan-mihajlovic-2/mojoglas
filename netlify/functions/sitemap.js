@@ -34,7 +34,9 @@ export async function handler() {
 
     const adUrls = result.rows.map((row) => ({
       loc: SITE + "/oglas/?id=" + encodeURIComponent(row.id),
-      lastmod: row.kreiran_u ? new Date(row.kreiran_u).toISOString() : undefined,
+      lastmod: row.kreiran_u && !Number.isNaN(new Date(row.kreiran_u).getTime())
+        ? new Date(row.kreiran_u).toISOString().slice(0, 10)
+        : undefined,
       changefreq: "weekly",
       priority: "0.6"
     }));

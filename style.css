@@ -3008,3 +3008,61 @@ body.sidebar-suzен .sidebar-brand {
         display: none !important;
     }
 }
+
+/* OGLAS NA KLIK — raspored logotipa i dugmeta za sidebar */
+@media (min-width: 761px) {
+    /* Dugme je uvek pri dnu sidebara i ne preklapa logo */
+    .mojoglas-sidebar .sidebar-collapse {
+        position: absolute !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: 17px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+        font-size: 15px;
+        border: 1px solid #e1e7ef;
+        border-radius: 10px;
+        background: #f5f8fc;
+        box-shadow: 0 2px 7px rgba(25, 45, 75, .06);
+    }
+
+    body.sidebar-suzен .mojoglas-sidebar .sidebar-collapse {
+        transform: translateX(-50%) rotate(180deg) !important;
+    }
+
+    .mojoglas-sidebar .sidebar-footer {
+        margin-bottom: 55px;
+    }
+
+    .mojoglas-sidebar .sidebar-brand {
+        justify-content: flex-start;
+        min-height: 58px;
+        padding-top: 3px;
+        padding-bottom: 15px;
+    }
+
+    .mojoglas-sidebar .sidebar-logo-mark {
+        font-size: 44px !important;
+        line-height: 1;
+        min-width: 48px;
+        text-align: center;
+    }
+
+    body.sidebar-suzен .mojoglas-sidebar .sidebar-brand {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    body.sidebar-suzен .mojoglas-sidebar .sidebar-logo {
+        min-height: 54px;
+        width: 100%;
+    }
+}
+

@@ -89,7 +89,7 @@ export default async function handler(req, res) {
 
                     db(req).execute({
                         sql: `SELECT id, posiljalac_id, primalac_id,
-                                     tekst, poslato_u
+                                     tekst, prilozi, poslato_u
                               FROM poruke
                               WHERE oglas_id = ?
                               AND (

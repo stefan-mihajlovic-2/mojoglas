@@ -237,7 +237,7 @@ function prikaziStanjeSrca(dugme, sacuvan) {
 }
 
 
-const PODRAZUMEVANA_SLIKA_OGLASA = "https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80";
+const IKONA_NEMA_SLIKE = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20a4 4 0 0 1 4-4h9l4-6h14l4 6h9a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="33" r="9" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M8 8 56 56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 
 function izvuciSlikeOglasa(vrednost) {
     if (!vrednost) return [];
@@ -342,9 +342,8 @@ async function ucitajOglase() {
             kartica.className = 'oglas-kartica';
 
             const slikeOglasa = izvuciSlikeOglasa(oglas.slika_url);
-            const slika = slikeOglasa.length > 0
-                ? slikeOglasa[0]
-                : PODRAZUMEVANA_SLIKA_OGLASA;
+            const imaSlika = slikeOglasa.length > 0;
+            const slika = imaSlika ? slikeOglasa[0] : '';
 
             const sacuvan = sacuvaniOglasi.has(
                 Number(oglas.id)
@@ -352,12 +351,10 @@ async function ucitajOglase() {
 
             kartica.innerHTML = `
                 <div class="oglas-slika-omotac">
-                    <a href="/oglas/?id=${oglas.id}">
-                        <img
-                            src="${slika}"
-                            alt="${oglas.naslov}"
-                            class="oglas-slika"
-                        >
+                    <a href="/oglas/?id=${oglas.id}" class="oglas-slika-link">
+                        ${imaSlika
+                            ? `<img src="${slika}" alt="${oglas.naslov}" class="oglas-slika">`
+                            : `<div class="oglas-slika-prazna" aria-label="Oglas nema fotografiju">${IKONA_NEMA_SLIKE}</div>`}
                     </a>
 
                     <button
@@ -379,9 +376,16 @@ async function ucitajOglase() {
             `;
 
             const slikaEl = kartica.querySelector('.oglas-slika');
-            slikaEl.addEventListener('error', () => {
-                slikaEl.src = PODRAZUMEVANA_SLIKA_OGLASA;
-            }, { once: true });
+            if (slikaEl) {
+                slikaEl.addEventListener('error', () => {
+                    slikaEl.remove();
+                    const prazno = document.createElement('div');
+                    prazno.className = 'oglas-slika-prazna';
+                    prazno.setAttribute('aria-label', 'Oglas nema fotografiju');
+                    prazno.innerHTML = IKONA_NEMA_SLIKE;
+                    kartica.querySelector('.oglas-slika-link')?.appendChild(prazno);
+                }, { once: true });
+            }
 
             const dugmeSrce = kartica.querySelector(
                 '.dugme-srce'

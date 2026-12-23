@@ -2702,3 +2702,57 @@ body.sidebar-suzен .sidebar-link i { width: auto; }
     body.sidebar-suzен .sidebar-link { justify-content: flex-start; padding: 0 12px; }
     body.sidebar-suzен .sidebar-brand { justify-content: space-between; }
 }
+
+
+/* ==========================================
+   MOJОГЛАС — DONJA TRAKA ZA KOLAČIĆE
+========================================== */
+.cookie-consent {
+    position: fixed;
+    left: calc(248px + 22px);
+    right: 22px;
+    bottom: 18px;
+    z-index: 1500;
+    display: none;
+    padding: 18px 20px;
+    color: #263445;
+    background: #fff;
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    box-shadow: 0 12px 38px rgba(20, 38, 62, .16);
+    font-family: inherit;
+}
+.cookie-consent.visible { display: block; }
+.cookie-consent-main { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.cookie-consent-copy { min-width:0; max-width:760px; }
+.cookie-consent-heading { display:flex; align-items:center; gap:9px; margin-bottom:6px; color:#1e2d40; font-size:15px; }
+.cookie-consent-heading i { color:#0066cc; font-size:17px; }
+.cookie-consent-copy p { color:#657386; font-size:12px; line-height:1.55; }
+.cookie-consent-details { display:inline-block; margin-top:6px; color:#0066cc; font-size:12px; font-weight:600; }
+.cookie-consent-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; flex-shrink:0; }
+.cookie-btn { min-height:38px; padding:0 13px; border:1px solid transparent; border-radius:7px; font:600 12px inherit; font-size:12px; cursor:pointer; transition:background .15s,border-color .15s; }
+.cookie-btn-accept { color:#fff; background:#0066cc; }
+.cookie-btn-accept:hover { background:#0052a3; }
+.cookie-btn-reject { color:#344256; background:#f4f6f9; border-color:#e1e6ed; }
+.cookie-btn-reject:hover,.cookie-btn-settings:hover { background:#eaf0f7; }
+.cookie-btn-settings { color:#0066cc; background:#fff; border-color:#d8e3f0; }
+.cookie-settings { margin-top:15px; padding-top:13px; border-top:1px solid #edf0f4; }
+.cookie-setting-row { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:8px 0; color:#344256; cursor:pointer; }
+.cookie-setting-row div { display:flex; flex-direction:column; gap:2px; }
+.cookie-setting-row strong { font-size:12px; }
+.cookie-setting-row span { color:#7b8796; font-size:11px; }
+.cookie-setting-row input { width:17px; height:17px; accent-color:#0066cc; flex-shrink:0; }
+.cookie-settings-actions { display:flex; justify-content:flex-end; margin-top:8px; }
+.cookie-preferences-trigger { position:fixed; right:18px; bottom:16px; z-index:1490; display:none; align-items:center; gap:8px; padding:10px 13px; border:1px solid #dce4ee; border-radius:8px; color:#526176; background:#fff; box-shadow:0 3px 14px rgba(20,38,62,.10); font:600 11px inherit; cursor:pointer; }
+.cookie-preferences-trigger.visible { display:flex; }
+.cookie-preferences-trigger i { color:#0066cc; }
+@media (min-width:761px) {
+    body.sidebar-suzен .cookie-consent { left:98px; }
+}
+@media (max-width:760px) {
+    .cookie-consent { left:12px; right:12px; bottom:12px; padding:15px; max-height:78vh; overflow:auto; }
+    .cookie-consent-main { display:block; }
+    .cookie-consent-actions { justify-content:flex-start; margin-top:13px; }
+    .cookie-btn { flex:1 1 auto; }
+    .cookie-preferences-trigger { right:12px; bottom:12px; }
+}

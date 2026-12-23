@@ -736,17 +736,37 @@
     }
 
     function izvuciPrvuSliku(slikaPolje) {
-        if (!slikaPolje) return '/favicon.png';
-
-        try {
-            const niz = JSON.parse(slikaPolje);
-
-            if (Array.isArray(niz) && niz.length > 0) {
-                return bezbedanUrl(niz[0]);
+        function izvuci(vrednost) {
+            if (Array.isArray(vrednost)) {
+                for (const stavka of vrednost) {
+                    const pronadjena = izvuci(stavka);
+                    if (pronadjena) return pronadjena;
+                }
+                return '';
             }
-        } catch {}
 
-        return bezbedanUrl(slikaPolje);
+            if (vrednost && typeof vrednost === 'object') {
+                return izvuci(vrednost.url || vrednost.src || vrednost.secure_url || '');
+            }
+
+            if (typeof vrednost !== 'string') return '';
+            const tekst = vrednost.trim();
+            if (!tekst) return '';
+
+            if (tekst.startsWith('[') || tekst.startsWith('"') || tekst.startsWith('{')) {
+                try {
+                    const parsirano = JSON.parse(tekst);
+                    if (parsirano !== vrednost) return izvuci(parsirano);
+                } catch {}
+            }
+
+            const url = bezbedanUrl(tekst, '');
+            return url && (url.startsWith('/') || url.startsWith('https://') || url.startsWith('http://'))
+                ? url
+                : '';
+        }
+
+        return izvuci(slikaPolje) || '/favicon.png';
     }
 
     async function ucitajListuRazgovora() {
@@ -840,8 +860,12 @@
 
                 kartica.href = `/oglas/?id=${encodeURIComponent(data.oglas.id)}`;
 
-                document.getElementById('cet-oglas-slika').src =
-                    izvuciPrvuSliku(data.oglas.slika_url);
+                const slikaOglasa = document.getElementById('cet-oglas-slika');
+                slikaOglasa.onerror = () => {
+                    slikaOglasa.onerror = null;
+                    slikaOglasa.src = '/favicon.png';
+                };
+                slikaOglasa.src = izvuciPrvuSliku(data.oglas.slika_url);
 
                 document.getElementById('cet-oglas-naslov').textContent =
                     data.oglas.naslov || '';

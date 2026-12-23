@@ -136,7 +136,7 @@
                 document.title = `${o.naslov || 'Оглас'} - МојОглас`;
 
                 // Učitavanje fotografija oglasa
-                const PODRAZUMEVANA_SLIKA_OGLASA = "https://img.magnific.com/premium-vector/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3467.jpg?semt=ais_hybrid&w=740&q=80";
+                const IKONA_NEMA_SLIKE = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20a4 4 0 0 1 4-4h9l4-6h14l4 6h9a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V20Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="33" r="9" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M8 8 56 56" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`;
 
                 function izvuciSlikeOglasa(vrednost) {
                     if (!vrednost) return [];
@@ -160,9 +160,7 @@
                     .map(url => bezbedanUrl(url, ''))
                     .filter(Boolean);
 
-                if (slike.length === 0) {
-                    slike = [PODRAZUMEVANA_SLIKA_OGLASA];
-                }
+                const imaSlika = slike.length > 0;
 
                 const datumKreiranja = o.kreiran_u
                     ? new Date(o.kreiran_u).toLocaleDateString('sr-RS')
@@ -196,31 +194,38 @@
                                 <div class="galerija-okvir">
                                     <div class="galerija-traka-malih" id="galerija-male"></div>
 
-                                    <div class="galerija-glavna-slika">
-                                        <button
-                                            type="button"
-                                            class="galerija-strelica levo"
-                                            id="slika-prethodna"
-                                            aria-label="Претходна слика">
-                                            &lt;
-                                        </button>
+                                    <div class="galerija-glavna-slika ${imaSlika ? '' : 'nema-fotografiju'}">
+                                        ${imaSlika ? `
+                                            <button
+                                                type="button"
+                                                class="galerija-strelica levo"
+                                                id="slika-prethodna"
+                                                aria-label="Претходна слика">
+                                                &lt;
+                                            </button>
 
-                                        <img
-                                            id="glavna-slika-prikaz"
-                                            src="${escapeHtml(slike[0])}"
-                                            alt="${escapeHtml(o.naslov)}">
+                                            <img
+                                                id="glavna-slika-prikaz"
+                                                src="${escapeHtml(slike[0])}"
+                                                alt="${escapeHtml(o.naslov)}">
 
-                                        <button
-                                            type="button"
-                                            class="galerija-strelica desno"
-                                            id="slika-sledeca"
-                                            aria-label="Следећа слика">
-                                            &gt;
-                                        </button>
+                                            <button
+                                                type="button"
+                                                class="galerija-strelica desno"
+                                                id="slika-sledeca"
+                                                aria-label="Следећа слика">
+                                                &gt;
+                                            </button>
 
-                                        <div class="galerija-brojac" id="galerija-brojac">
-                                            1 од ${slike.length}
-                                        </div>
+                                            <div class="galerija-brojac" id="galerija-brojac">
+                                                1 од ${slike.length}
+                                            </div>
+                                        ` : `
+                                            <div class="oglas-slika-prazna detalj-prazna-slika" aria-label="Oglas nema fotografiju">
+                                                ${IKONA_NEMA_SLIKE}
+                                                <span>Нема фотографије</span>
+                                            </div>
+                                        `}
                                     </div>
                                 </div>
                             </div>
@@ -295,74 +300,75 @@
                     </div>
                 `;
 
-                // GALERIJA SLIKA
-                let trenutniIndeks = 0;
+                // GALERIJA SLIKA — aktivna samo kada oglas ima fotografije
+                if (imaSlika) {
+                    let trenutniIndeks = 0;
 
-                const glavnaImg = document.getElementById('glavna-slika-prikaz');
-                const brojacEl = document.getElementById('galerija-brojac');
+                    const glavnaImg = document.getElementById('glavna-slika-prikaz');
+                    const brojacEl = document.getElementById('galerija-brojac');
+                    const maleKontejner = document.getElementById('galerija-male');
+                    const btnPrethodna = document.getElementById('slika-prethodna');
+                    const btnSledeca = document.getElementById('slika-sledeca');
 
-                glavnaImg.addEventListener('error', () => {
-                    glavnaImg.src = PODRAZUMEVANA_SLIKA_OGLASA;
-                    glavnaImg.alt = 'Оглас нема фотографију';
-                }, { once: true });
-                const maleKontejner = document.getElementById('galerija-male');
-                const btnPrethodna = document.getElementById('slika-prethodna');
-                const btnSledeca = document.getElementById('slika-sledeca');
-
-                function osveziGaleriju() {
-                    glavnaImg.src = slike[trenutniIndeks];
-
-                    brojacEl.textContent =
-                        `${trenutniIndeks + 1} од ${slike.length}`;
-
-                    document.querySelectorAll('.mala-slika-btn').forEach((el, idx) => {
-                        el.classList.toggle('aktivna', idx === trenutniIndeks);
-                    });
-                }
-
-                slike.forEach((src, idx) => {
-                    const btn = document.createElement('button');
-
-                    btn.type = 'button';
-                    btn.className =
-                        'mala-slika-btn' + (idx === 0 ? ' aktivna' : '');
-
-                    const img = document.createElement('img');
-
-                    img.src = src;
-                    img.alt = `Слика ${idx + 1}`;
-                    img.addEventListener('error', () => {
-                        img.src = PODRAZUMEVANA_SLIKA_OGLASA;
+                    glavnaImg.addEventListener('error', () => {
+                        glavnaImg.replaceWith(Object.assign(document.createElement('div'), {
+                            className: 'oglas-slika-prazna detalj-prazna-slika',
+                            innerHTML: IKONA_NEMA_SLIKE + '<span>Нема фотографије</span>'
+                        }));
+                        maleKontejner.innerHTML = '';
                     }, { once: true });
 
-                    btn.appendChild(img);
+                    function osveziGaleriju() {
+                        glavnaImg.src = slike[trenutniIndeks];
+                        brojacEl.textContent = `${trenutniIndeks + 1} од ${slike.length}`;
 
-                    btn.addEventListener('click', () => {
-                        trenutniIndeks = idx;
+                        document.querySelectorAll('.mala-slika-btn').forEach((el, idx) => {
+                            el.classList.toggle('aktivna', idx === trenutniIndeks);
+                        });
+                    }
+
+                    slike.forEach((src, idx) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'mala-slika-btn' + (idx === 0 ? ' aktivna' : '');
+
+                        const img = document.createElement('img');
+                        img.src = src;
+                        img.alt = `Слика ${idx + 1}`;
+                        img.addEventListener('error', () => {
+                            btn.remove();
+                            if (idx === trenutniIndeks) {
+                                glavnaImg.replaceWith(Object.assign(document.createElement('div'), {
+                                    className: 'oglas-slika-prazna detalj-prazna-slika',
+                                    innerHTML: IKONA_NEMA_SLIKE + '<span>Нема фотографије</span>'
+                                }));
+                                maleKontejner.innerHTML = '';
+                            }
+                        }, { once: true });
+
+                        btn.appendChild(img);
+                        btn.addEventListener('click', () => {
+                            trenutniIndeks = idx;
+                            osveziGaleriju();
+                        });
+                        maleKontejner.appendChild(btn);
+                    });
+
+                    if (slike.length <= 1) {
+                        btnPrethodna.classList.add('skrivenо');
+                        btnSledeca.classList.add('skrivenо');
+                    }
+
+                    btnPrethodna.addEventListener('click', () => {
+                        trenutniIndeks = (trenutniIndeks - 1 + slike.length) % slike.length;
                         osveziGaleriju();
                     });
 
-                    maleKontejner.appendChild(btn);
-                });
-
-                if (slike.length <= 1) {
-                    btnPrethodna.classList.add('skriveno');
-                    btnSledeca.classList.add('skrivenо');
+                    btnSledeca.addEventListener('click', () => {
+                        trenutniIndeks = (trenutniIndeks + 1) % slike.length;
+                        osveziGaleriju();
+                    });
                 }
-
-                btnPrethodna.addEventListener('click', () => {
-                    trenutniIndeks =
-                        (trenutniIndeks - 1 + slike.length) % slike.length;
-
-                    osveziGaleriju();
-                });
-
-                btnSledeca.addEventListener('click', () => {
-                    trenutniIndeks =
-                        (trenutniIndeks + 1) % slike.length;
-
-                    osveziGaleriju();
-                });
 
                 // PRIKAZ BROJA TELEFONA
                 document

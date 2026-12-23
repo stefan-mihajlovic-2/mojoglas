@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Oglas na klik",
+    "slug": "oglas-na-klik",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "rs.oglasnaklik.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF"
+      }
+    }
+  }
+}

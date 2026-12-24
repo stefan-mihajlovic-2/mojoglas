@@ -268,6 +268,13 @@
     };
 
 
+    const setupBranding = () => {
+        document.querySelectorAll(".naziv-sajta").forEach(logo => {
+            logo.innerHTML = '<span class="logo-oglas">ОГЛАС</span> <span class="logo-na">НА</span> <span class="logo-klik">КЛИК</span>';
+            logo.setAttribute("aria-label", "Оглас на клик");
+        });
+    };
+
     const setupCookieConsent = () => {
         const STORAGE_KEY = "mojoglas_cookie_consent_v1";
         const UMAMI_SCRIPT_ID = "mojoglas-umami-analytics";
@@ -380,6 +387,7 @@
     const init = () => {
         addFontAwesome();
         renderSidebar();
+        setupBranding();
         setupHeader();
         setupCookieConsent();
     };

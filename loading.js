@@ -21,7 +21,7 @@
         loading.setAttribute('role', 'status');
         loading.setAttribute('aria-live', 'polite');
         loading.innerHTML = `
-            <div class="lds-ripple" aria-hidden="true"><div></div><div></div></div>
+            <div class="loader" aria-hidden="true"></div>
             <p>Учитавање...</p>
         `;
         document.body.appendChild(loading);
@@ -114,7 +114,7 @@
 
         // Ako je prethodna stranica pokrenula navigaciju, prikaži loader odmah.
         if (sessionStorage.getItem('globalLoading') === '1') {
-            activate('Учитавање странице...');
+            activate('Учитавање stranice...');
         }
 
         window.addEventListener('load', () => {

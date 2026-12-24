@@ -3225,3 +3225,20 @@ body.sidebar-suzен .sidebar-brand {
         flex-wrap: wrap;
     }
 }
+
+
+/* Jedinstven trobojni logo na svim stranicama */
+.naziv-sajta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit !important;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.naziv-sajta .logo-oglas,
+.sidebar-logo-full .logo-oglas { color: #e53935 !important; }
+.naziv-sajta .logo-na,
+.sidebar-logo-full .logo-na { color: #1769d2 !important; }
+.naziv-sajta .logo-klik,
+.sidebar-logo-full .logo-klik { color: #f2c500 !important; }

@@ -45,7 +45,7 @@
 
             <div class="akcija-grupa">
                 <div id="header-gost-akcije" class="header-gost">
-                    <a href="/login/" class="header-link-prijava">Пријава</a>
+                    <a href="/prijava/" class="header-link-prijava">Пријава</a>
                     <a href="/registracija/" class="header-dugme-registracija">Регистрација</a>
                 </div>
                 <a href="/novi-oglas/" id="dugme-postavi-oglas" class="dugme-postavi skrivenо">+ Поставите оглас</a>
@@ -57,7 +57,7 @@
         <aside class="leva-traka">
             <div id="gost-blok" class="korisnik-kartica">
                 <p class="gost-tekst">Пријавите се да бисте постављали огласе и слали поруке.</p>
-                <a href="/login/" class="dugme-prijava-puno">Пријавите се</a>
+                <a href="/prijava/" class="dugme-prijava-puno">Пријавите се</a>
                 <a href="/registracija/" class="dugme-registracija-puno">Регистрација</a>
             </div>
 
@@ -489,7 +489,7 @@
                         }
 
                         if (!ulogovan || !ulogovan.id) {
-                            window.location.href = '/login/';
+                            window.location.href = '/prijava/';
                             return;
                         }
 

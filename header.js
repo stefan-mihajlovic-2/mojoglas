@@ -117,6 +117,15 @@
 
             const logo = header.querySelector(".logo-grupa");
             const back = header.querySelector(".back-to-home");
+            if (back) {
+                const backLink = back.matches("a") ? back : back.querySelector("a");
+                if (backLink) {
+                    backLink.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>';
+                    backLink.setAttribute("aria-label", "Назад");
+                    backLink.setAttribute("title", "Назад");
+                    backLink.classList.add("back-arrow-only");
+                }
+            }
             const menu = document.createElement("div");
             menu.className = "header-dropdown";
 
@@ -162,6 +171,65 @@
             header.appendChild(dropdownToggle);
             header.appendChild(toggle);
             header.appendChild(menu);
+
+            if (!header.querySelector(".header-android-app")) {
+                const appLink = document.createElement("a");
+                appLink.href = "/preuzmi/";
+                appLink.className = "header-android-app";
+                appLink.innerHTML = '<i class="fa-brands fa-android" aria-hidden="true"></i><span>Android aplikacija</span>';
+                appLink.setAttribute("aria-label", "Android aplikacija");
+                header.appendChild(appLink);
+            }
+
+            if (!document.getElementById("mojoglas-header-extra-styles")) {
+                const style = document.createElement("style");
+                style.id = "mojoglas-header-extra-styles";
+                style.textContent = `
+                    .back-arrow-only {
+                        display: inline-flex !important;
+                        align-items: center;
+                        justify-content: center;
+                        width: 38px;
+                        height: 38px;
+                        min-width: 38px;
+                        padding: 0 !important;
+                        font-size: 17px;
+                        text-decoration: none;
+                    }
+                    .back-arrow-only i { pointer-events: none; }
+                    .header-android-app {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        margin-left: auto;
+                        padding: 7px 10px;
+                        border: 1px solid rgba(30, 64, 110, .10);
+                        border-radius: 8px;
+                        color: #667085;
+                        background: rgba(255,255,255,.72);
+                        font-size: 11px;
+                        font-weight: 500;
+                        text-decoration: none;
+                        opacity: .78;
+                        transition: opacity .18s ease, color .18s ease, background .18s ease;
+                        white-space: nowrap;
+                    }
+                    .header-android-app:hover {
+                        opacity: 1;
+                        color: #287b45;
+                        background: #f5fbf6;
+                    }
+                    .header-android-app i { font-size: 13px; }
+                    @media (max-width: 700px) {
+                        .header-android-app {
+                            margin-left: 0;
+                            padding: 6px 8px;
+                            font-size: 10px;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
 
             dropdownToggle.addEventListener("click", event => {
                 event.stopPropagation();

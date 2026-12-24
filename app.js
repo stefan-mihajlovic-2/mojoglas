@@ -155,7 +155,7 @@ async function promeniSacuvaniOglas(oglasId, dugme) {
     }
 
     if (!korisnik || !korisnik.id) {
-        window.location.href = '/login/';
+        window.location.href = '/prijava/';
         return;
     }
 
